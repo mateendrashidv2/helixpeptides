@@ -1,0 +1,23 @@
+[build]
+  # No build step needed for static HTML
+  publish = "."
+
+[functions]
+  # Node.js 18+ for native fetch support
+  node_bundler = "esbuild"
+  included_files = ["netlify/functions/**"]
+
+[[redirects]]
+  # Handle client-side routing if needed
+  from = "/*"
+  to = "/index.html"
+  status = 200
+
+[dev]
+  # Local development settings
+  command = "echo 'No build command needed'"
+  port = 8888
+  publish = "."
+
+
+

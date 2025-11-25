@@ -1,0 +1,29 @@
+{
+  "name": "helix-peptide-guide",
+  "version": "1.0.0",
+  "description": "AI-powered peptide therapy education guide",
+  "main": "local-server.js",
+  "scripts": {
+    "start": "node local-server.js",
+    "dev": "netlify dev",
+    "deploy": "netlify deploy --prod",
+    "test-local": "node local-server.js"
+  },
+  "keywords": [
+    "peptides",
+    "ai",
+    "health",
+    "openai"
+  ],
+  "author": "Mateen Rashid",
+  "license": "MIT",
+  "dependencies": {
+    "dotenv": "^16.3.1"
+  },
+  "devDependencies": {
+    "netlify-cli": "^17.0.0"
+  },
+  "engines": {
+    "node": ">=18.0.0"
+  }
+}

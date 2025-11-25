@@ -1,0 +1,3127 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Helix - AI Peptide Guide</title>
+    <link rel="icon" type="image/png" href="logo.png">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        primary: '#00ff88',
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: #000000;
+            color: #ffffff;
+            overflow-x: hidden;
+        }
+
+        .glass {
+            background: rgba(20, 20, 20, 0.5);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .glow {
+            box-shadow: 0 0 40px rgba(0, 255, 136, 0.2);
+        }
+
+        .page {
+            display: none !important;
+        }
+
+        .page.active {
+            display: block !important;
+        }
+
+        .page.active.flex {
+            display: flex !important;
+        }
+
+        .nav-link {
+            transition: all 0.3s ease;
+        }
+
+        .nav-link.active {
+            background: #00ff88;
+            color: #000000;
+        }
+
+        /* Animated Background */
+        #canvas {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 0;
+            opacity: 0.6;
+            display: block;
+        }
+
+        /* Smooth scroll */
+        html {
+            scroll-behavior: smooth;
+        }
+
+        /* Custom scrollbar */
+        ::-webkit-scrollbar {
+            width: 6px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: transparent;
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: rgba(0, 255, 136, 0.3);
+            border-radius: 3px;
+        }
+
+        /* Animations */
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .fade-in {
+            animation: fadeIn 0.5s ease-out;
+        }
+
+        @keyframes bounce {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-10px); }
+        }
+
+        .bounce {
+            animation: bounce 1s infinite;
+        }
+
+        /* Message styles */
+        .message {
+            animation: fadeIn 0.3s ease-out;
+        }
+
+        .user-message {
+            background: rgba(0, 255, 136, 0.1);
+            border: 1px solid rgba(0, 255, 136, 0.2);
+        }
+
+        .assistant-message {
+            background: rgba(255, 255, 255, 0.03);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        /* Peptide card hover */
+        .peptide-card {
+            transition: all 0.3s ease;
+        }
+
+        .peptide-card:hover {
+            transform: translateY(-5px);
+            border-color: rgba(0, 255, 136, 0.4);
+            box-shadow: 0 10px 30px rgba(0, 255, 136, 0.1);
+        }
+
+        /* Input focus */
+        textarea:focus {
+            outline: none;
+        }
+
+        /* Loading dots */
+        .loading-dot {
+            animation: bounce 1.4s infinite ease-in-out both;
+        }
+
+        .loading-dot:nth-child(1) { animation-delay: -0.32s; }
+        .loading-dot:nth-child(2) { animation-delay: -0.16s; }
+
+        /* Mobile Responsive Styles */
+        @media (max-width: 640px) {
+            /* Navigation */
+            nav {
+                top: 0.75rem !important;
+                padding: 0 0.5rem;
+                max-width: 100% !important;
+            }
+
+            nav .glass {
+                flex-wrap: wrap;
+                gap: 0.25rem;
+                padding: 0.5rem !important;
+                max-width: 100%;
+            }
+
+            .nav-link {
+                padding: 0.5rem 0.75rem !important;
+                font-size: 0.7rem !important;
+                flex: 1 1 auto;
+                min-width: calc(33.333% - 0.25rem);
+                text-align: center;
+            }
+
+            /* Logo */
+            #logo-section h1 {
+                font-size: 2.5rem !important;
+            }
+
+            .helix-letter {
+                font-size: 2.5rem !important;
+            }
+
+            /* Chat page */
+            #chat-page {
+                padding-top: 5.5rem !important;
+                padding-bottom: 5rem !important;
+                padding-left: 1rem !important;
+                padding-right: 1rem !important;
+            }
+
+            /* Dictionary page */
+            #dictionary-page {
+                padding-top: 5.5rem !important;
+                padding-bottom: 4rem !important;
+            }
+
+            #dictionary-page h1 {
+                font-size: 1.75rem !important;
+            }
+
+            /* Protocols page */
+            #protocols-page {
+                padding-top: 5.5rem !important;
+                padding-bottom: 4rem !important;
+            }
+
+            #protocols-page h1 {
+                font-size: 1.75rem !important;
+            }
+
+            /* Cost page */
+            #cost-page {
+                padding-top: 5.5rem !important;
+                padding-bottom: 4rem !important;
+            }
+
+            #cost-page h1 {
+                font-size: 1.75rem !important;
+            }
+
+            /* Calculator page */
+            #calculator-page {
+                padding-top: 5.5rem !important;
+                padding-bottom: 4rem !important;
+            }
+
+            #calculator-page h1 {
+                font-size: 1.75rem !important;
+            }
+
+            /* Buttons - ensure touch-friendly size */
+            button {
+                min-height: 44px;
+                min-width: 44px;
+            }
+
+            /* Input fields */
+            textarea, input[type="text"], input[type="number"], select {
+                font-size: 16px !important; /* Prevents zoom on iOS */
+            }
+
+            /* Footer */
+            footer {
+                padding: 0.75rem 0 !important;
+                font-size: 0.7rem !important;
+                position: relative !important;
+            }
+
+            /* Messages */
+            .user-message, .assistant-message {
+                max-width: 85% !important;
+                padding: 0.75rem 1rem !important;
+            }
+
+            /* Cards padding */
+            .glass {
+                padding: 1rem !important;
+            }
+
+            /* Toast notifications */
+            .toast-container {
+                top: 80px !important;
+                right: 0.5rem !important;
+                left: 0.5rem !important;
+                max-width: calc(100% - 1rem);
+            }
+
+            .toast {
+                min-width: auto !important;
+                width: 100%;
+            }
+
+            /* Tooltips - hide on mobile or make them touch-friendly */
+            .tooltip {
+                display: none !important;
+            }
+
+            /* Calculator grid - stack on mobile */
+            #calculator-page .grid {
+                grid-template-columns: 1fr !important;
+            }
+
+            /* Cost calculator grid */
+            #cost-page .grid {
+                grid-template-columns: 1fr !important;
+            }
+
+            /* Stack metrics - 2 columns on mobile */
+            #stack-metrics {
+                grid-template-columns: repeat(2, 1fr) !important;
+            }
+
+            /* Peptide selector grid */
+            #peptide-selector {
+                grid-template-columns: 1fr !important;
+            }
+
+            /* Dictionary grid */
+            #peptide-grid {
+                grid-template-columns: 1fr !important;
+                gap: 1rem !important;
+            }
+
+            /* Stack builder layout - override Tailwind grid */
+            #protocols-page > div > div.grid {
+                grid-template-columns: 1fr !important;
+            }
+
+            /* Analysis results */
+            #analysis-results .glass {
+                padding: 1rem !important;
+            }
+
+            /* Cost results */
+            #cost-results .glass {
+                padding: 1rem !important;
+            }
+
+            /* Prevent horizontal scroll */
+            body, html {
+                overflow-x: hidden;
+                width: 100%;
+            }
+
+            /* Messages container */
+            #messages {
+                max-height: 40vh !important;
+            }
+
+            /* Calculator inputs - full width on mobile */
+            #calculator-page input,
+            #calculator-page select,
+            #calculator-page textarea {
+                width: 100% !important;
+            }
+
+            /* Cost calculator inputs */
+            #cost-page input,
+            #cost-page select {
+                width: 100% !important;
+            }
+
+            /* Stack filter input */
+            #stack-filter {
+                width: 100% !important;
+            }
+        }
+
+        /* Small mobile devices */
+        @media (max-width: 375px) {
+            .nav-link {
+                font-size: 0.65rem !important;
+                padding: 0.4rem 0.5rem !important;
+            }
+
+            #logo-section h1 {
+                font-size: 2rem !important;
+            }
+
+            .helix-letter {
+                font-size: 2rem !important;
+            }
+        }
+
+        /* Tablet adjustments */
+        @media (min-width: 641px) and (max-width: 1024px) {
+            #logo-section h1 {
+                font-size: 5rem !important;
+            }
+        }
+
+        /* Typing cursor animation */
+        .typing-text::after {
+            content: '|';
+            animation: blink 1s infinite;
+            color: #00ff88;
+            margin-left: 2px;
+        }
+
+        @keyframes blink {
+            0%, 50% { opacity: 1; }
+            51%, 100% { opacity: 0; }
+        }
+
+        .typing-text.typing-complete::after {
+            display: none;
+        }
+
+        /* Loading Skeletons */
+        @keyframes skeleton-loading {
+            0% { background-position: -200px 0; }
+            100% { background-position: calc(200px + 100%) 0; }
+        }
+
+        .skeleton {
+            background: linear-gradient(90deg, rgba(255, 255, 255, 0.05) 0%, rgba(255, 255, 255, 0.1) 50%, rgba(255, 255, 255, 0.05) 100%);
+            background-size: 200px 100%;
+            animation: skeleton-loading 1.5s ease-in-out infinite;
+            border-radius: 4px;
+        }
+
+        .skeleton-text {
+            height: 1em;
+            margin: 0.5em 0;
+        }
+
+        .skeleton-card {
+            height: 200px;
+        }
+
+        /* Page Transitions */
+        .page {
+            opacity: 0;
+            transform: translateY(20px);
+            transition: opacity 0.3s ease-out, transform 0.3s ease-out;
+            pointer-events: none;
+        }
+
+        .page.active {
+            opacity: 1;
+            transform: translateY(0);
+            pointer-events: auto;
+        }
+
+        /* Toast Notifications */
+        .toast-container {
+            position: fixed;
+            top: 100px;
+            right: 20px;
+            z-index: 9999;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            max-width: 400px;
+        }
+
+        .toast {
+            background: rgba(20, 20, 20, 0.95);
+            backdrop-filter: blur(20px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 12px;
+            padding: 16px 20px;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.3);
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            animation: toast-slide-in 0.3s ease-out;
+            min-width: 300px;
+        }
+
+        .toast.success {
+            border-left: 4px solid #00ff88;
+        }
+
+        .toast.error {
+            border-left: 4px solid #ff4444;
+        }
+
+        .toast.info {
+            border-left: 4px solid #4488ff;
+        }
+
+        .toast.warning {
+            border-left: 4px solid #ffaa00;
+        }
+
+        @keyframes toast-slide-in {
+            from {
+                transform: translateX(400px);
+                opacity: 0;
+            }
+            to {
+                transform: translateX(0);
+                opacity: 1;
+            }
+        }
+
+        @keyframes toast-slide-out {
+            from {
+                transform: translateX(0);
+                opacity: 1;
+            }
+            to {
+                transform: translateX(400px);
+                opacity: 0;
+            }
+        }
+
+        .toast.slide-out {
+            animation: toast-slide-out 0.3s ease-out forwards;
+        }
+
+        .toast-icon {
+            flex-shrink: 0;
+            width: 24px;
+            height: 24px;
+        }
+
+        .toast-content {
+            flex: 1;
+        }
+
+        .toast-title {
+            font-weight: 600;
+            font-size: 14px;
+            margin-bottom: 4px;
+        }
+
+        .toast-message {
+            font-size: 13px;
+            color: rgba(255, 255, 255, 0.7);
+        }
+
+        .toast-close {
+            background: none;
+            border: none;
+            color: rgba(255, 255, 255, 0.5);
+            cursor: pointer;
+            padding: 4px;
+            transition: color 0.2s;
+        }
+
+        .toast-close:hover {
+            color: rgba(255, 255, 255, 1);
+        }
+
+        /* Tooltips */
+        .tooltip-wrapper {
+            position: relative;
+            display: inline-block;
+        }
+
+        .tooltip {
+            position: absolute;
+            background: rgba(20, 20, 20, 0.95);
+            backdrop-filter: blur(20px);
+            color: white;
+            padding: 8px 12px;
+            border-radius: 8px;
+            font-size: 12px;
+            white-space: nowrap;
+            pointer-events: none;
+            opacity: 0;
+            transform: translateY(-10px);
+            transition: opacity 0.2s, transform 0.2s;
+            z-index: 10000;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.3);
+            max-width: 250px;
+            white-space: normal;
+        }
+
+        .tooltip-wrapper:hover .tooltip,
+        .tooltip-wrapper[data-tooltip-visible="true"] .tooltip {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        .tooltip.top {
+            bottom: 100%;
+            left: 50%;
+            transform: translateX(-50%) translateY(-10px);
+            margin-bottom: 8px;
+        }
+
+        .tooltip-wrapper:hover .tooltip.top,
+        .tooltip-wrapper[data-tooltip-visible="true"] .tooltip.top {
+            transform: translateX(-50%) translateY(0);
+        }
+
+        .tooltip.bottom {
+            top: 100%;
+            left: 50%;
+            transform: translateX(-50%) translateY(10px);
+            margin-top: 8px;
+        }
+
+        .tooltip-wrapper:hover .tooltip.bottom,
+        .tooltip-wrapper[data-tooltip-visible="true"] .tooltip.bottom {
+            transform: translateX(-50%) translateY(0);
+        }
+
+        .tooltip.left {
+            right: 100%;
+            top: 50%;
+            transform: translateY(-50%) translateX(-10px);
+            margin-right: 8px;
+        }
+
+        .tooltip-wrapper:hover .tooltip.left,
+        .tooltip-wrapper[data-tooltip-visible="true"] .tooltip.left {
+            transform: translateY(-50%) translateX(0);
+        }
+
+        .tooltip.right {
+            left: 100%;
+            top: 50%;
+            transform: translateY(-50%) translateX(10px);
+            margin-left: 8px;
+        }
+
+        .tooltip-wrapper:hover .tooltip.right,
+        .tooltip-wrapper[data-tooltip-visible="true"] .tooltip.right {
+            transform: translateY(-50%) translateX(0);
+        }
+
+        /* Smooth transitions for interactive elements */
+        button, .peptide-card, .glass {
+            transition: all 0.2s ease;
+        }
+
+        button:active {
+            transform: scale(0.98);
+        }
+
+        /* Copy button animation */
+        @keyframes checkmark {
+            0% { transform: scale(0); }
+            50% { transform: scale(1.2); }
+            100% { transform: scale(1); }
+        }
+
+        .copy-success {
+            animation: checkmark 0.3s ease;
+        }
+
+        /* Helix Logo Animation */
+        .helix-logo {
+            position: relative;
+            display: inline-block;
+        }
+
+        .helix-logo h1 {
+            position: relative;
+            display: inline-block;
+            letter-spacing: 0;
+            word-spacing: 0;
+            font-size: inherit;
+            line-height: 1;
+        }
+
+        .helix-letter {
+            display: inline-block;
+            background: linear-gradient(90deg, #ffffff 0%, #00ff88 50%, #ffffff 100%);
+            background-size: 200% 100%;
+            -webkit-background-clip: text;
+            background-clip: text;
+            -webkit-text-fill-color: transparent;
+            opacity: 0;
+            transform: translateY(50px) rotateY(90deg) scale(0.5);
+            filter: blur(10px);
+            animation: letter-reveal 0.8s cubic-bezier(0.34, 1.56, 0.64, 1) forwards, gradient-shift 3s ease-in-out 1s infinite;
+            text-shadow: 0 0 30px rgba(0, 255, 136, 0.5);
+            margin: 0;
+            padding: 0;
+            vertical-align: baseline;
+            letter-spacing: 0;
+            word-spacing: 0;
+        }
+
+        .helix-letter:nth-child(1) { animation-delay: 0.1s, 1.1s; }
+        .helix-letter:nth-child(2) { animation-delay: 0.2s, 1.2s; }
+        .helix-letter:nth-child(3) { animation-delay: 0.3s, 1.3s; }
+        .helix-letter:nth-child(4) { animation-delay: 0.4s, 1.4s; }
+        .helix-letter:nth-child(5) { animation-delay: 0.5s, 1.5s; }
+
+        @keyframes letter-reveal {
+            0% {
+                opacity: 0;
+                transform: translateY(50px) rotateY(90deg) scale(0.5);
+                filter: blur(10px);
+            }
+            60% {
+                transform: translateY(-15px) rotateY(0deg) scale(1.15);
+                filter: blur(2px);
+            }
+            80% {
+                transform: translateY(5px) rotateY(0deg) scale(0.95);
+            }
+            100% {
+                opacity: 1;
+                transform: translateY(0) rotateY(0deg) scale(1);
+                filter: blur(0px) drop-shadow(0 0 15px rgba(0, 255, 136, 0.4));
+            }
+        }
+
+        @keyframes gradient-shift {
+            0%, 100% { 
+                background-position: 0% 50%;
+            }
+            50% { 
+                background-position: 100% 50%;
+            }
+        }
+
+        .helix-glow {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 120%;
+            height: 120%;
+            background: radial-gradient(circle, rgba(0, 255, 136, 0.2) 0%, transparent 70%);
+            border-radius: 50%;
+            animation: pulse-glow 2s ease-in-out infinite;
+            z-index: -1;
+            pointer-events: none;
+        }
+
+        @keyframes pulse-glow {
+            0%, 100% {
+                opacity: 0.3;
+                transform: translate(-50%, -50%) scale(1);
+            }
+            50% {
+                opacity: 0.6;
+                transform: translate(-50%, -50%) scale(1.2);
+            }
+        }
+
+        .logo-subtitle {
+            opacity: 0;
+            transform: translateY(20px);
+            animation: subtitle-fade 0.8s ease-out 0.7s forwards;
+        }
+
+        @keyframes subtitle-fade {
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Animated Canvas Background -->
+    <canvas id="canvas"></canvas>
+
+    <!-- Toast Container -->
+    <div id="toast-container" class="toast-container"></div>
+
+    <!-- Content Container -->
+    <div style="position: relative; z-index: 10;">
+        <!-- Navigation -->
+        <nav class="fixed top-4 sm:top-8 left-1/2 transform -translate-x-1/2 z-50 w-full max-w-[95%] sm:max-w-fit">
+            <div class="glass rounded-full sm:rounded-full px-1 sm:px-2 py-1.5 sm:py-2 flex items-center gap-0.5 sm:gap-0.5 glow justify-center flex-wrap sm:flex-nowrap">
+                <button onclick="showPage('chat')" class="nav-link active px-3 sm:px-5 py-2 sm:py-2 rounded-full text-xs sm:text-sm font-medium" id="nav-chat">
+                    Chat
+                </button>
+                <button onclick="showPage('dictionary')" class="nav-link px-3 sm:px-5 py-2 sm:py-2 rounded-full text-xs sm:text-sm font-medium" id="nav-dictionary">
+                    Dictionary
+                </button>
+                <button onclick="showPage('protocols')" class="nav-link px-3 sm:px-5 py-2 sm:py-2 rounded-full text-xs sm:text-sm font-medium" id="nav-protocols">
+                    Lab
+                </button>
+                <button onclick="showPage('cost')" class="nav-link px-3 sm:px-5 py-2 sm:py-2 rounded-full text-xs sm:text-sm font-medium" id="nav-cost">
+                    Cost
+                </button>
+                <button onclick="showPage('calculator')" class="nav-link px-3 sm:px-5 py-2 sm:py-2 rounded-full text-xs sm:text-sm font-medium" id="nav-calculator">
+                    Calculator
+                </button>
+            </div>
+        </nav>
+
+        <!-- Page 1: Chat Interface -->
+        <div id="chat-page" class="page active min-h-screen flex items-center justify-center px-4 py-20 sm:py-24 pt-20 sm:pt-24">
+            <div class="w-full max-w-3xl mx-auto">
+                <!-- Logo -->
+                <div id="logo-section" class="text-center mb-8 sm:mb-16">
+                    <div class="helix-logo">
+                        <div class="helix-glow"></div>
+                        <h1 class="text-5xl sm:text-6xl md:text-8xl font-bold mb-2 sm:mb-4"><span class="helix-letter">h</span><span class="helix-letter">e</span><span class="helix-letter">l</span><span class="helix-letter">i</span><span class="helix-letter">x</span></h1>
+                    </div>
+                    <p class="logo-subtitle text-gray-400 text-base sm:text-lg">Ask anything about peptides</p>
+                </div>
+
+                <!-- Messages Container -->
+                <div id="messages" class="mb-6 space-y-4 max-h-[50vh] overflow-y-auto"></div>
+
+                <!-- Input Box -->
+                <div class="glass rounded-3xl p-3 sm:p-4 glow fade-in">
+                    <div class="flex items-end gap-2 sm:gap-3">
+                        <!-- File Upload Button -->
+                        <button onclick="document.getElementById('fileInput').click()" class="tooltip-wrapper p-2.5 sm:p-3 rounded-xl hover:bg-white/10 transition-colors text-gray-400 hover:text-white min-w-[44px] min-h-[44px] flex items-center justify-center" data-tooltip="Upload PDF or document" data-tooltip-position="top">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                <line x1="12" y1="5" x2="12" y2="19"></line>
+                                <line x1="5" y1="12" x2="19" y2="12"></line>
+                            </svg>
+                        </button>
+                        <input type="file" id="fileInput" class="hidden" accept=".pdf,.doc,.docx,.txt">
+
+                        <!-- Text Input -->
+                        <textarea 
+                            id="userInput" 
+                            placeholder="Ask anything about peptides..."
+                            class="flex-1 bg-transparent border-none outline-none text-white placeholder-gray-500 resize-none text-base sm:text-[15px] leading-relaxed min-h-[44px] max-h-[150px]"
+                            rows="1"
+                            onkeydown="if(event.key === 'Enter' && !event.shiftKey) { event.preventDefault(); sendMessage(); }"
+                        ></textarea>
+
+                        <!-- Send Button -->
+                        <button onclick="sendMessage()" class="tooltip-wrapper p-2.5 sm:p-3 rounded-xl bg-[#00ff88] text-black hover:bg-[#00ff88]/90 transition-all min-w-[44px] min-h-[44px] flex items-center justify-center" data-tooltip="Send message (Enter)" data-tooltip-position="top">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                <line x1="22" y1="2" x2="11" y2="13"></line>
+                                <polygon points="22 2 15 22 11 13 2 9 22 2"></polygon>
+                            </svg>
+                        </button>
+                    </div>
+                </div>
+
+                <p class="text-center text-xs text-gray-500 mt-4 fade-in">
+                    Upload PDFs or ask about dosing, safety, stacking, and protocols
+                </p>
+            </div>
+        </div>
+
+        <!-- Page 2: Peptide Dictionary -->
+        <div id="dictionary-page" class="page min-h-screen px-4 py-20 sm:py-32 pt-20 sm:pt-32">
+            <div class="max-w-6xl mx-auto">
+                <div class="text-center mb-8 sm:mb-12 fade-in">
+                    <h1 class="text-3xl sm:text-4xl md:text-5xl font-bold mb-2 sm:mb-4">Peptide Dictionary</h1>
+                    <p class="text-gray-400 text-base sm:text-lg">Comprehensive guide to trending peptides</p>
+                </div>
+
+                <!-- Search -->
+                <div class="glass rounded-2xl p-3 mb-8 fade-in">
+                    <div class="flex items-center gap-3">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="text-gray-400">
+                            <circle cx="11" cy="11" r="8"></circle>
+                            <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+                        </svg>
+                        <input type="text" id="searchInput" onkeyup="filterPeptides()" placeholder="Search peptides..." class="flex-1 bg-transparent border-none outline-none text-white placeholder-gray-500">
+                    </div>
+                </div>
+
+                <!-- Peptide Grid -->
+                <div id="peptide-grid" class="grid md:grid-cols-2 lg:grid-cols-3 gap-6"></div>
+            </div>
+        </div>
+
+        <!-- Page 3: Research Lab (Protocol Builder) -->
+        <div id="protocols-page" class="page min-h-screen px-4 py-20 sm:py-32 pt-20 sm:pt-32">
+            <div class="max-w-5xl mx-auto">
+                <div class="text-center mb-8 sm:mb-12 fade-in">
+                    <h1 class="text-3xl sm:text-4xl md:text-5xl font-bold mb-2 sm:mb-4">Research Lab</h1>
+                    <p class="text-gray-400 text-base sm:text-lg">Analyze peptide interactions and safety profiles</p>
+                </div>
+
+                <!-- Stack Builder -->
+                <div class="glass rounded-2xl p-4 sm:p-6 md:p-8 mb-6 sm:mb-8 fade-in">
+                    <div class="flex flex-col gap-6">
+                        <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
+                            <div>
+                                <h2 class="text-2xl font-bold mb-2">Stack Analyzer</h2>
+                                <p class="text-gray-400 text-sm sm:text-base max-w-xl">Curate a peptide stack, review quick guidance, then run a safety analysis when you are ready.</p>
+                            </div>
+                            <div id="stack-metrics" class="grid grid-cols-2 sm:grid-cols-4 gap-2 w-full lg:w-auto"></div>
+                        </div>
+                        <div class="grid lg:grid-cols-[7fr,5fr] gap-6">
+                            <div>
+                                <p class="text-xs font-semibold text-gray-500 uppercase tracking-wide mb-2">Selected Peptides</p>
+                                <div id="selected-peptides" class="flex flex-wrap gap-3 min-h-[72px] p-4 rounded-xl bg-white/5 border border-white/10"></div>
+                            </div>
+                            <div>
+                                <p class="text-xs font-semibold text-gray-500 uppercase tracking-wide mb-2">Guidance</p>
+                                <div id="stack-guidance" class="h-full rounded-xl border border-white/10 bg-white/5 p-4 text-sm text-gray-300 space-y-3"></div>
+                            </div>
+                        </div>
+                        <div class="flex flex-col sm:flex-row gap-3">
+                            <button onclick="analyzeStack()" class="flex-1 py-4 rounded-xl bg-[#00ff88] text-black font-medium hover:bg-[#00ff88]/90 transition-all">
+                                Analyze Stack Safety
+                            </button>
+                            <button onclick="clearStack()" class="flex-none sm:flex-1 py-4 rounded-xl border border-white/10 text-gray-300 hover:bg-white/10 transition-all">
+                                Clear Selection
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 mb-4">
+                    <div>
+                        <h3 class="text-xl font-semibold">Peptide Library</h3>
+                        <p class="text-sm text-gray-400">Tap to add or remove peptides from your stack.</p>
+                    </div>
+                    <div class="relative w-full sm:w-64">
+                        <input id="stack-filter" type="text" placeholder="Filter by name or goal..." class="w-full rounded-xl bg-white/5 border border-white/10 px-4 py-3 text-sm text-white placeholder:text-gray-500 focus:outline-none focus:border-[#00ff88] focus:ring-1 focus:ring-[#00ff88]" />
+                        <svg xmlns="http://www.w3.org/2000/svg" class="absolute right-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-500 pointer-events-none" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="m21 21-4.35-4.35M18 10.5a7.5 7.5 0 1 1-15 0 7.5 7.5 0 0 1 15 0Z" />
+                        </svg>
+                    </div>
+                </div>
+
+                <!-- Quick Add Peptides -->
+                <div class="grid md:grid-cols-2 lg:grid-cols-3 gap-4" id="peptide-selector"></div>
+
+                <!-- Analysis Results -->
+                <div id="analysis-results" class="mt-8"></div>
+            </div>
+        </div>
+
+        <!-- Page 4: Cost Estimator -->
+        <div id="cost-page" class="page min-h-screen px-4 py-20 sm:py-32 pt-20 sm:pt-32">
+            <div class="max-w-6xl mx-auto">
+                <div class="text-center mb-8 sm:mb-12 fade-in">
+                    <h1 class="text-3xl sm:text-4xl md:text-5xl font-bold mb-2 sm:mb-4">Cost Estimator</h1>
+                    <p class="text-gray-400 text-base sm:text-lg">Compare prices and estimate monthly costs across vendors</p>
+                </div>
+
+                <!-- Cost Calculator -->
+                <div class="glass rounded-2xl p-4 sm:p-6 md:p-8 mb-6 sm:mb-8 fade-in">
+                    <h2 class="text-2xl font-bold mb-6">Calculate Costs</h2>
+                    
+                    <div class="grid md:grid-cols-2 gap-6 mb-6">
+                        <div>
+                            <label class="block text-sm font-medium text-gray-300 mb-2">Select Peptide</label>
+                            <select id="cost-peptide-select" class="w-full bg-white/5 border border-white/10 rounded-xl px-4 py-3 text-white focus:outline-none focus:border-[#00ff88]">
+                                <option value="">Choose a peptide...</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-gray-300 mb-2">Dosage per injection</label>
+                            <div class="flex gap-2">
+                                <input type="number" id="cost-dosage" placeholder="e.g., 250" step="0.01" class="flex-1 bg-white/5 border border-white/10 rounded-xl px-4 py-3 text-white focus:outline-none focus:border-[#00ff88]">
+                                <select id="cost-unit" class="bg-white/5 border border-white/10 rounded-xl px-4 py-3 text-white focus:outline-none focus:border-[#00ff88]">
+                                    <option value="mcg">mcg</option>
+                                    <option value="mg">mg</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-gray-300 mb-2">Frequency</label>
+                            <select id="cost-frequency" class="w-full bg-white/5 border border-white/10 rounded-xl px-4 py-3 text-white focus:outline-none focus:border-[#00ff88]">
+                                <option value="daily">Daily</option>
+                                <option value="twice-daily">Twice Daily</option>
+                                <option value="every-other-day">Every Other Day</option>
+                                <option value="weekly">Weekly</option>
+                                <option value="twice-weekly">Twice Weekly</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-gray-300 mb-2">Cycle Duration (weeks)</label>
+                            <input type="number" id="cost-duration" placeholder="e.g., 8" value="4" min="1" class="w-full bg-white/5 border border-white/10 rounded-xl px-4 py-3 text-white focus:outline-none focus:border-[#00ff88]">
+                        </div>
+                    </div>
+
+                    <button onclick="calculateCost()" class="w-full py-4 rounded-xl bg-[#00ff88] text-black font-medium hover:bg-[#00ff88]/90 transition-all">
+                        Calculate Costs
+                    </button>
+                </div>
+
+                <!-- Price Comparison Results -->
+                <div id="cost-results" class="space-y-4"></div>
+            </div>
+        </div>
+
+        <!-- Page 5: Dosage Calculator -->
+        <div id="calculator-page" class="page min-h-screen px-4 py-20 sm:py-32 pt-20 sm:pt-32">
+            <div class="max-w-6xl mx-auto">
+                <div class="text-center mb-8 sm:mb-12 fade-in">
+                    <h1 class="text-3xl sm:text-4xl md:text-5xl font-bold mb-2 sm:mb-4">Dosage Calculator</h1>
+                    <p class="text-gray-400 text-base sm:text-lg">Convert units, calculate reconstitution, and determine injection volumes</p>
+                </div>
+
+                <div class="grid md:grid-cols-3 gap-6 mb-8">
+                    <!-- Unit Converter -->
+                    <div class="glass rounded-2xl p-6 fade-in">
+                        <div class="flex items-center gap-2 mb-4">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="text-[#00ff88]">
+                                <path d="M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"></path>
+                            </svg>
+                            <h2 class="text-xl font-bold">Unit Converter</h2>
+                        </div>
+                        <div class="space-y-4">
+                            <div>
+                                <label class="block text-sm font-medium text-gray-300 mb-2">Value</label>
+                                <input type="number" id="convert-value" placeholder="0" step="0.01" class="w-full bg-white/5 border border-white/10 rounded-xl px-4 py-3 text-white focus:outline-none focus:border-[#00ff88]">
+                            </div>
+                            <div>
+                                <label class="block text-sm font-medium text-gray-300 mb-2">From</label>
+                                <select id="convert-from" class="w-full bg-white/5 border border-white/10 rounded-xl px-4 py-3 text-white focus:outline-none focus:border-[#00ff88]">
+                                    <option value="mcg">Micrograms (mcg)</option>
+                                    <option value="mg">Milligrams (mg)</option>
+                                    <option value="g">Grams (g)</option>
+                                    <option value="units">Units</option>
+                                </select>
+                            </div>
+                            <div>
+                                <label class="block text-sm font-medium text-gray-300 mb-2">To</label>
+                                <select id="convert-to" class="w-full bg-white/5 border border-white/10 rounded-xl px-4 py-3 text-white focus:outline-none focus:border-[#00ff88]">
+                                    <option value="mcg">Micrograms (mcg)</option>
+                                    <option value="mg" selected>Milligrams (mg)</option>
+                                    <option value="g">Grams (g)</option>
+                                    <option value="units">Units</option>
+                                </select>
+                            </div>
+                            <button onclick="convertUnits()" class="w-full py-3 rounded-xl bg-[#00ff88] text-black font-medium hover:bg-[#00ff88]/90 transition-all">
+                                Convert
+                            </button>
+                            <div id="convert-result" class="mt-4 p-4 rounded-xl bg-white/5 border border-white/10 hidden">
+                                <p class="text-sm text-gray-400">Result:</p>
+                                <p class="text-2xl font-bold text-[#00ff88]" id="convert-result-value"></p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Reconstitution Calculator -->
+                    <div class="glass rounded-2xl p-6 fade-in">
+                        <div class="flex items-center gap-2 mb-4">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="text-[#00ff88]">
+                                <path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"></path>
+                                <polyline points="3.27 6.96 12 12.01 20.73 6.96"></polyline>
+                                <line x1="12" y1="22.08" x2="12" y2="12"></line>
+                            </svg>
+                            <h2 class="text-xl font-bold">Reconstitution</h2>
+                        </div>
+                        <div class="space-y-4">
+                            <div>
+                                <label class="block text-sm font-medium text-gray-300 mb-2">
+                                    Vial Size (mg)
+                                    <span class="tooltip-wrapper inline-block ml-1">
+                                        <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="text-gray-500 cursor-help">
+                                            <circle cx="12" cy="12" r="10"></circle>
+                                            <path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"></path>
+                                            <line x1="12" y1="17" x2="12.01" y2="17"></line>
+                                        </svg>
+                                        <span class="tooltip bottom">Total peptide amount in the vial</span>
+                                    </span>
+                                </label>
+                                <input type="number" id="recon-vial" placeholder="e.g., 5" step="0.01" class="w-full bg-white/5 border border-white/10 rounded-xl px-4 py-3 text-white focus:outline-none focus:border-[#00ff88]">
+                            </div>
+                            <div>
+                                <label class="block text-sm font-medium text-gray-300 mb-2">
+                                    BAC Water (ml)
+                                    <span class="tooltip-wrapper inline-block ml-1">
+                                        <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="text-gray-500 cursor-help">
+                                            <circle cx="12" cy="12" r="10"></circle>
+                                            <path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"></path>
+                                            <line x1="12" y1="17" x2="12.01" y2="17"></line>
+                                        </svg>
+                                        <span class="tooltip bottom">Volume of bacteriostatic water to add</span>
+                                    </span>
+                                </label>
+                                <input type="number" id="recon-water" placeholder="e.g., 2" step="0.1" class="w-full bg-white/5 border border-white/10 rounded-xl px-4 py-3 text-white focus:outline-none focus:border-[#00ff88]">
+                            </div>
+                            <button onclick="calculateReconstitution()" class="w-full py-3 rounded-xl bg-[#00ff88] text-black font-medium hover:bg-[#00ff88]/90 transition-all">
+                                Calculate
+                            </button>
+                            <div id="recon-result" class="mt-4 p-4 rounded-xl bg-white/5 border border-white/10 hidden">
+                                <p class="text-sm text-gray-400 mb-2">Concentration:</p>
+                                <p class="text-2xl font-bold text-[#00ff88]" id="recon-result-value"></p>
+                                <p class="text-xs text-gray-500 mt-2" id="recon-result-detail"></p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Injection Volume Calculator -->
+                    <div class="glass rounded-2xl p-6 fade-in">
+                        <div class="flex items-center gap-2 mb-4">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="text-[#00ff88]">
+                                <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path>
+                                <polyline points="22 4 12 14.01 9 11.01"></polyline>
+                            </svg>
+                            <h2 class="text-xl font-bold">Injection Volume</h2>
+                        </div>
+                        <div class="space-y-4">
+                            <div>
+                                <label class="block text-sm font-medium text-gray-300 mb-2">
+                                    Desired Dose
+                                    <span class="tooltip-wrapper inline-block ml-1">
+                                        <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="text-gray-500 cursor-help">
+                                            <circle cx="12" cy="12" r="10"></circle>
+                                            <path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"></path>
+                                            <line x1="12" y1="17" x2="12.01" y2="17"></line>
+                                        </svg>
+                                        <span class="tooltip bottom">Amount of peptide you want to inject</span>
+                                    </span>
+                                </label>
+                                <div class="flex gap-2">
+                                    <input type="number" id="inject-dose" placeholder="e.g., 250" step="0.01" class="flex-1 bg-white/5 border border-white/10 rounded-xl px-4 py-3 text-white focus:outline-none focus:border-[#00ff88]">
+                                    <select id="inject-dose-unit" class="bg-white/5 border border-white/10 rounded-xl px-4 py-3 text-white focus:outline-none focus:border-[#00ff88]">
+                                        <option value="mcg">mcg</option>
+                                        <option value="mg">mg</option>
+                                    </select>
+                                </div>
+                            </div>
+                            <div>
+                                <label class="block text-sm font-medium text-gray-300 mb-2">
+                                    Concentration
+                                    <span class="tooltip-wrapper inline-block ml-1">
+                                        <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="text-gray-500 cursor-help">
+                                            <circle cx="12" cy="12" r="10"></circle>
+                                            <path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"></path>
+                                            <line x1="12" y1="17" x2="12.01" y2="17"></line>
+                                        </svg>
+                                        <span class="tooltip bottom">From reconstitution calculator or known concentration</span>
+                                    </span>
+                                </label>
+                                <div class="flex gap-2">
+                                    <input type="number" id="inject-concentration" placeholder="e.g., 2.5" step="0.01" class="flex-1 bg-white/5 border border-white/10 rounded-xl px-4 py-3 text-white focus:outline-none focus:border-[#00ff88]">
+                                    <select id="inject-conc-unit" class="bg-white/5 border border-white/10 rounded-xl px-4 py-3 text-white focus:outline-none focus:border-[#00ff88]">
+                                        <option value="mg/ml">mg/ml</option>
+                                        <option value="mcg/ml">mcg/ml</option>
+                                    </select>
+                                </div>
+                            </div>
+                            <button onclick="calculateInjectionVolume()" class="w-full py-3 rounded-xl bg-[#00ff88] text-black font-medium hover:bg-[#00ff88]/90 transition-all">
+                                Calculate
+                            </button>
+                            <div id="inject-result" class="mt-4 p-4 rounded-xl bg-white/5 border border-white/10 hidden">
+                                <p class="text-sm text-gray-400 mb-2">Injection Volume:</p>
+                                <p class="text-2xl font-bold text-[#00ff88]" id="inject-result-value"></p>
+                                <p class="text-xs text-gray-500 mt-2" id="inject-result-detail"></p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Quick Reference -->
+                <div class="glass rounded-2xl p-6 fade-in">
+                    <h3 class="text-xl font-bold mb-4">Quick Reference</h3>
+                    <div class="grid md:grid-cols-2 gap-4 text-sm">
+                        <div>
+                            <p class="font-semibold text-[#00ff88] mb-2">Common Conversions</p>
+                            <ul class="space-y-1 text-gray-400">
+                                <li>1 mg = 1,000 mcg</li>
+                                <li>1 g = 1,000 mg</li>
+                                <li>1 ml = 100 units (insulin syringe)</li>
+                            </ul>
+                        </div>
+                        <div>
+                            <p class="font-semibold text-[#00ff88] mb-2">Example Calculations</p>
+                            <ul class="space-y-1 text-gray-400">
+                                <li>5mg vial + 2ml BAC = 2.5 mg/ml</li>
+                                <li>250mcg dose ÷ 2.5mg/ml = 0.1ml</li>
+                                <li>Use 0.3ml (30 units) insulin syringe</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+
+        // ==================== ANIMATED BACKGROUND ====================
+
+        const canvas = document.getElementById('canvas');
+        const ctx = canvas.getContext('2d');
+
+        let particles = [];
+        const particleCount = 80;
+
+        function resizeCanvas() {
+            const width = window.innerWidth;
+            const height = window.innerHeight;
+            
+            // Set actual canvas size
+            canvas.width = width;
+            canvas.height = height;
+            
+            // Ensure CSS size matches
+            canvas.style.width = width + 'px';
+            canvas.style.height = height + 'px';
+            
+            // Reposition particles that are outside bounds
+            particles.forEach(particle => {
+                if (particle.x > width) particle.x = width;
+                if (particle.y > height) particle.y = height;
+                if (particle.x < 0) particle.x = 0;
+                if (particle.y < 0) particle.y = 0;
+            });
+        }
+
+        class Particle {
+            constructor() {
+                this.x = Math.random() * canvas.width;
+                this.y = Math.random() * canvas.height;
+                this.vx = (Math.random() - 0.5) * 0.5;
+                this.vy = (Math.random() - 0.5) * 0.5;
+                this.size = Math.random() * 2 + 1;
+            }
+
+            update() {
+                this.x += this.vx;
+                this.y += this.vy;
+
+                // Bounce off edges
+                if (this.x < 0 || this.x > canvas.width) {
+                    this.vx *= -1;
+                    this.x = Math.max(0, Math.min(canvas.width, this.x));
+                }
+                if (this.y < 0 || this.y > canvas.height) {
+                    this.vy *= -1;
+                    this.y = Math.max(0, Math.min(canvas.height, this.y));
+                }
+            }
+
+            draw() {
+                ctx.fillStyle = 'rgba(0, 255, 136, 0.5)';
+                ctx.beginPath();
+                ctx.arc(this.x, this.y, this.size, 0, Math.PI * 2);
+                ctx.fill();
+            }
+        }
+
+        function initParticles() {
+            particles = [];
+            for (let i = 0; i < particleCount; i++) {
+                particles.push(new Particle());
+            }
+        }
+
+        function animate() {
+            ctx.fillStyle = 'rgba(0, 0, 0, 0.05)';
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+            particles.forEach(particle => {
+                particle.update();
+                particle.draw();
+            });
+
+            particles.forEach((p1, i) => {
+                particles.slice(i + 1).forEach(p2 => {
+                    const dx = p1.x - p2.x;
+                    const dy = p1.y - p2.y;
+                    const dist = Math.sqrt(dx * dx + dy * dy);
+
+                    if (dist < 120) {
+                        ctx.strokeStyle = `rgba(0, 255, 136, ${0.2 * (1 - dist / 120)})`;
+                        ctx.lineWidth = 1;
+                        ctx.beginPath();
+                        ctx.moveTo(p1.x, p1.y);
+                        ctx.lineTo(p2.x, p2.y);
+                        ctx.stroke();
+                    }
+                });
+            });
+
+            requestAnimationFrame(animate);
+        }
+
+        // Initialize
+        resizeCanvas();
+        initParticles();
+        animate();
+
+        // Debounced resize handler
+        let resizeTimeout;
+        window.addEventListener('resize', () => {
+            clearTimeout(resizeTimeout);
+            resizeTimeout = setTimeout(() => {
+                resizeCanvas();
+            }, 100);
+        });
+
+
+
+        // ==================== NAVIGATION ====================
+
+        function showPage(pageName) {
+            const currentPage = document.querySelector('.page.active');
+            const targetPage = document.getElementById(`${pageName}-page`);
+            const targetNav = document.getElementById(`nav-${pageName}`);
+
+            if (!targetPage) return;
+
+            // Update nav immediately
+            document.querySelectorAll('.nav-link').forEach(link => link.classList.remove('active'));
+            if (targetNav) targetNav.classList.add('active');
+
+            // If same page, do nothing
+            if (currentPage === targetPage) return;
+
+            // Smooth transition
+            if (currentPage) {
+                currentPage.style.opacity = '0';
+                currentPage.style.transform = 'translateY(-20px)';
+                
+                setTimeout(() => {
+                    currentPage.classList.remove('active');
+                    targetPage.classList.add('active');
+                    // Force reflow
+                    targetPage.offsetHeight;
+                    targetPage.style.opacity = '1';
+                    targetPage.style.transform = 'translateY(0)';
+                    // Re-initialize tooltips after page transition
+                    setTimeout(initTooltips, 100);
+                }, 150);
+            } else {
+                targetPage.classList.add('active');
+                targetPage.style.opacity = '1';
+                targetPage.style.transform = 'translateY(0)';
+                setTimeout(initTooltips, 100);
+            }
+        }
+
+
+
+        // ==================== OPENAI INTEGRATION ====================
+
+        let conversationHistory = [];
+
+
+
+        async function callChatCompletion(messages, options = {}) {
+
+            if (!Array.isArray(messages) || messages.length === 0) {
+
+                throw new Error('No messages provided for completion');
+
+            }
+
+
+
+            try {
+
+                // Use Netlify function instead of calling OpenAI directly
+                const response = await fetch('/.netlify/functions/chat', {
+
+                    method: 'POST',
+
+                    headers: {
+
+                        'Content-Type': 'application/json'
+
+                    },
+
+                    body: JSON.stringify({
+
+                        model: options.model || 'gpt-4',
+
+                        messages,
+
+                        temperature: options.temperature ?? 0.7,
+
+                        max_tokens: options.max_tokens ?? 500
+
+                    })
+
+                });
+
+
+
+                const data = await response.json();
+
+
+
+                if (!response.ok) {
+
+                    const message = data.error?.message || data.error || `API Error: ${response.status}`;
+
+                    throw new Error(message);
+
+                }
+
+
+
+                return data;
+
+            } catch (error) {
+
+                // Provide more helpful error messages
+                if (error.message.includes('Failed to fetch') || error.message.includes('NetworkError')) {
+
+                    throw new Error('Unable to connect to the AI service. Please check your internet connection and try again.');
+
+                }
+
+                throw new Error(error.message || 'Failed to reach the AI service.');
+
+            }
+
+        }
+
+
+
+        async function sendMessage() {
+
+            const input = document.getElementById('userInput');
+
+            const message = input.value.trim();
+
+            if (!message) return;
+
+            document.getElementById('logo-section').style.display = 'none';
+            addMessage('user', message);
+            input.value = '';
+            input.style.height = 'auto';
+
+            showLoading();
+
+            try {
+                const messages = [
+                    {
+                        role: "system",
+                        content: `You are Helix, an AI assistant specializing in peptide therapy education. Provide clear, evidence-based guidance about peptides, dosing, safety, and protocols. Always recommend consulting healthcare providers. Keep responses concise (2-3 paragraphs).`
+                    },
+                    ...conversationHistory.slice(-10),
+                    { role: "user", content: message }
+                ];
+
+                console.log('Sending request to chat function...');
+
+                const data = await callChatCompletion(messages, {
+                        model: 'gpt-4',
+                        temperature: 0.7,
+                        max_tokens: 500
+                });
+
+                const aiMessage = data.choices?.[0]?.message?.content || '';
+
+                if (!aiMessage) {
+                    throw new Error('Empty response from assistant');
+                }
+
+                conversationHistory.push(
+                    { role: "user", content: message },
+                    { role: "assistant", content: aiMessage }
+                );
+
+                hideLoading();
+                addMessage('assistant', aiMessage);
+                showToast('Response received', 'success');
+
+            } catch (error) {
+                console.error('Full error:', error);
+                hideLoading();
+
+                const errorMessage = `Sorry, I encountered an error: ${error.message || 'Unexpected server error. Please try again.'}`;
+
+                addMessage('assistant', errorMessage);
+                showToast(error.message || 'Failed to get response', 'error', 'Error');
+            }
+
+        }
+
+
+
+        function addMessage(role, content) {
+
+            const messagesDiv = document.getElementById('messages');
+
+            const messageDiv = document.createElement('div');
+
+            messageDiv.className = `message ${role === 'user' ? 'flex justify-end' : 'flex justify-start'}`;
+
+            
+
+            if (role === 'user') {
+
+                messageDiv.innerHTML = `
+
+                    <div class="user-message max-w-[80%] px-5 py-3 rounded-2xl">
+
+                        <p class="text-sm leading-relaxed">${escapeHtml(content)}</p>
+
+                    </div>
+
+                `;
+
+                messagesDiv.appendChild(messageDiv);
+
+                messagesDiv.scrollTop = messagesDiv.scrollHeight;
+
+            } else {
+
+                // Create message container for assistant with typing animation
+
+                messageDiv.innerHTML = `
+
+                    <div class="assistant-message max-w-[85%] px-5 py-4 rounded-2xl">
+
+                        <div class="flex items-center gap-2 mb-2">
+
+                            <div class="w-6 h-6 rounded-full bg-[#00ff88] flex items-center justify-center text-xs">✨</div>
+
+                            <span class="text-xs text-gray-400 font-medium">Helix</span>
+
+                        </div>
+
+                        <p class="text-sm leading-relaxed text-gray-200 typing-text" style="white-space: pre-wrap;"></p>
+
+                    </div>
+
+                `;
+
+                messagesDiv.appendChild(messageDiv);
+
+                messagesDiv.scrollTop = messagesDiv.scrollHeight;
+
+                
+
+                // Type out the message character by character
+
+                const textElement = messageDiv.querySelector('.typing-text');
+
+                typeMessage(textElement, content, messagesDiv);
+
+            }
+
+        }
+
+
+
+        function typeMessage(element, text, messagesDiv) {
+
+            let index = 0;
+
+            const typingSpeed = 15; // milliseconds per character (adjust for speed)
+
+            
+
+            function type() {
+
+                if (index < text.length) {
+
+                    // Get the character
+
+                    const char = text[index];
+
+                    const currentText = text.substring(0, index + 1);
+
+                    
+
+                    // Replace newlines with <br> for display, but keep them in the text
+
+                    const displayText = escapeHtml(currentText).replace(/\n/g, '<br>');
+
+                    element.innerHTML = displayText;
+
+                    index++;
+
+                    
+
+                    // Scroll to bottom as text is being typed
+
+                    messagesDiv.scrollTop = messagesDiv.scrollHeight;
+
+                    
+
+                    // Variable speed: faster for spaces and punctuation, normal for characters
+
+                    let delay = typingSpeed;
+
+                    if (char === ' ' || char === '\n') {
+
+                        delay = typingSpeed * 0.5;
+
+                    } else if (char === '.' || char === '!' || char === '?') {
+
+                        delay = typingSpeed * 2; // Pause after sentences
+
+                    } else if (char === ',') {
+
+                        delay = typingSpeed * 1.5;
+
+                    }
+
+                    
+
+                    setTimeout(type, delay);
+
+                } else {
+
+                    // After typing is complete, remove cursor
+
+                    element.classList.add('typing-complete');
+
+                    // Final formatting with newlines as <br>
+
+                    element.innerHTML = escapeHtml(text).replace(/\n/g, '<br>');
+
+                }
+
+            }
+
+            
+
+            type();
+
+        }
+
+
+
+        function escapeHtml(text) {
+
+            const div = document.createElement('div');
+
+            div.textContent = text;
+
+            return div.innerHTML;
+
+        }
+
+
+
+        function showLoading() {
+
+            const messagesDiv = document.getElementById('messages');
+
+            const loadingDiv = document.createElement('div');
+
+            loadingDiv.id = 'loading';
+
+            loadingDiv.className = 'flex items-center gap-3 message';
+
+            loadingDiv.innerHTML = `
+
+                <div class="w-6 h-6 rounded-full bg-[#00ff88] flex items-center justify-center text-xs">✨</div>
+
+                <div class="flex gap-1">
+
+                    <div class="w-2 h-2 bg-[#00ff88] rounded-full loading-dot"></div>
+
+                    <div class="w-2 h-2 bg-[#00ff88] rounded-full loading-dot"></div>
+
+                    <div class="w-2 h-2 bg-[#00ff88] rounded-full loading-dot"></div>
+
+                </div>
+
+            `;
+
+            messagesDiv.appendChild(loadingDiv);
+
+            messagesDiv.scrollTop = messagesDiv.scrollHeight;
+
+        }
+
+
+
+        function hideLoading() {
+
+            const loading = document.getElementById('loading');
+
+            if (loading) loading.remove();
+
+        }
+
+
+
+        document.getElementById('userInput').addEventListener('input', function() {
+
+            this.style.height = 'auto';
+
+            this.style.height = (this.scrollHeight) + 'px';
+
+        });
+
+
+
+        // ==================== PEPTIDE DATA ====================
+
+        const peptides = [
+
+            {
+
+                name: "BPC-157",
+
+                category: "Recovery",
+
+                description: "Body Protection Compound for healing and tissue repair",
+
+                benefits: ["Accelerates healing", "Reduces inflammation", "Gut health", "Tendon repair"],
+
+                dosage: "250-500 mcg daily",
+
+                trending: true
+
+            },
+
+            {
+
+                name: "TB-500",
+
+                category: "Recovery",
+
+                description: "Thymosin Beta-4 for tissue regeneration",
+
+                benefits: ["Promotes healing", "Reduces inflammation", "Flexibility", "Recovery"],
+
+                dosage: "2-5 mg per week",
+
+                trending: true
+
+            },
+
+            {
+
+                name: "CJC-1295",
+
+                category: "Growth Hormone",
+
+                description: "Long-acting GHRH for sustained GH release",
+
+                benefits: ["Muscle mass", "Sleep quality", "Fat loss", "Recovery"],
+
+                dosage: "1-2 mg per week",
+
+                trending: true
+
+            },
+
+            {
+
+                name: "Ipamorelin",
+
+                category: "Growth Hormone",
+
+                description: "Selective ghrelin receptor agonist",
+
+                benefits: ["GH release", "No appetite increase", "Minimal sides", "Anti-aging"],
+
+                dosage: "200-300 mcg 2-3x daily",
+
+                trending: true
+
+            },
+
+            {
+
+                name: "Semaglutide",
+
+                category: "Weight Loss",
+
+                description: "GLP-1 agonist for weight management",
+
+                benefits: ["Weight loss", "Appetite control", "Metabolic health", "CV benefits"],
+
+                dosage: "0.25-2.4 mg weekly",
+
+                trending: true
+
+            },
+
+            {
+
+                name: "Tirzepatide",
+
+                category: "Weight Loss",
+
+                description: "Dual GIP/GLP-1 receptor agonist",
+
+                benefits: ["Superior weight loss", "Blood sugar control", "Appetite suppression"],
+
+                dosage: "2.5-15 mg weekly",
+
+                trending: true
+
+            },
+
+            {
+
+                name: "Melanotan II",
+
+                category: "Aesthetics",
+
+                description: "Melanocortin agonist for tanning",
+
+                benefits: ["Skin tanning", "Libido boost", "Appetite suppression"],
+
+                dosage: "0.5-1 mg 2-3x weekly",
+
+                trending: false
+
+            },
+
+            {
+
+                name: "PT-141",
+
+                category: "Performance",
+
+                description: "Bremelanotide for libido enhancement",
+
+                benefits: ["Enhances libido", "Improves arousal", "CNS action"],
+
+                dosage: "1-2 mg as needed",
+
+                trending: false
+
+            },
+
+            {
+
+                name: "IGF-1 LR3",
+
+                category: "Growth",
+
+                description: "Long-acting insulin-like growth factor",
+
+                benefits: ["Muscle growth", "Fat loss", "Recovery", "Hyperplasia"],
+
+                dosage: "20-50 mcg daily",
+
+                trending: false
+
+            },
+            {
+                name: "Liraglutide",
+                category: "Weight Loss",
+                description: "GLP-1 agonist (Victoza, Saxenda) for type 2 diabetes and chronic weight management",
+                benefits: ["Weight loss", "Appetite control", "Blood sugar control", "Metabolic health"],
+                dosage: "0.6-3.0 mg daily",
+                trending: true
+            },
+            {
+                name: "Glucagon",
+                category: "Medical",
+                description: "Hormone for severe hypoglycemia treatment",
+                benefits: ["Emergency hypoglycemia treatment", "Blood sugar elevation"],
+                dosage: "1 mg as needed (emergency)",
+                trending: false
+            },
+            {
+                name: "Octreotide",
+                category: "Medical",
+                description: "Somatostatin analog for acromegaly and neuroendocrine tumors",
+                benefits: ["Acromegaly treatment", "Neuroendocrine tumor management", "Hormone regulation"],
+                dosage: "50-500 mcg 2-3x daily",
+                trending: false
+            },
+            {
+                name: "Lanreotide",
+                category: "Medical",
+                description: "Long-acting somatostatin analog for acromegaly and neuroendocrine tumors",
+                benefits: ["Acromegaly treatment", "Neuroendocrine tumor management", "Extended release"],
+                dosage: "60-120 mg monthly",
+                trending: false
+            },
+            {
+                name: "Teriparatide",
+                category: "Medical",
+                description: "Parathyroid hormone analog (Forteo) for osteoporosis treatment",
+                benefits: ["Bone density improvement", "Osteoporosis treatment", "Fracture risk reduction"],
+                dosage: "20 mcg daily (subcutaneous)",
+                trending: false
+            },
+            {
+                name: "Abaloparatide",
+                category: "Medical",
+                description: "Parathyroid hormone-related peptide (Tymlos) for osteoporosis",
+                benefits: ["Bone formation", "Osteoporosis treatment", "Fracture prevention"],
+                dosage: "80 mcg daily (subcutaneous)",
+                trending: false
+            },
+            {
+                name: "Leuprolide",
+                category: "Medical",
+                description: "GnRH agonist (Lupron) for prostate cancer, endometriosis",
+                benefits: ["Hormone suppression", "Cancer treatment", "Endometriosis management"],
+                dosage: "3.75-7.5 mg monthly (varies by indication)",
+                trending: false
+            },
+            {
+                name: "Goserelin",
+                category: "Medical",
+                description: "GnRH agonist (Zoladex) for prostate cancer, breast cancer, endometriosis",
+                benefits: ["Hormone suppression", "Cancer treatment", "Endometriosis management"],
+                dosage: "3.6-10.8 mg monthly (varies by indication)",
+                trending: false
+            },
+            {
+                name: "Linaclotide",
+                category: "Medical",
+                description: "Guanylate cyclase-C agonist (Linzess) for IBS-C and chronic idiopathic constipation",
+                benefits: ["IBS-C relief", "Constipation treatment", "GI motility"],
+                dosage: "145-290 mcg daily",
+                trending: false
+            },
+            {
+                name: "Enfuvirtide",
+                category: "Medical",
+                description: "HIV fusion inhibitor (Fuzeon) for HIV treatment",
+                benefits: ["HIV treatment", "Viral entry inhibition"],
+                dosage: "90 mg twice daily (subcutaneous)",
+                trending: false
+            },
+            {
+                name: "Bremelanotide",
+                category: "Performance",
+                description: "Melanocortin receptor agonist (Vyleesi) for hypoactive sexual desire disorder",
+                benefits: ["Libido enhancement", "Sexual function", "CNS action"],
+                dosage: "1.75 mg as needed",
+                trending: false
+            },
+            {
+                name: "Sermorelin",
+                category: "Growth Hormone",
+                description: "GHRH analog for anti-aging and natural growth hormone production",
+                benefits: ["GH release", "Anti-aging", "Muscle gain", "Fat loss"],
+                dosage: "1-2 mg daily",
+                trending: true
+            },
+            {
+                name: "GHK-Cu",
+                category: "Aesthetics",
+                description: "Copper tripeptide-1 for skin health (approved for cosmetics, not injectable drug)",
+                benefits: ["Skin health", "Collagen production", "Wound healing", "Anti-aging"],
+                dosage: "Topical application (cosmetic use)",
+                trending: false
+            },
+            {
+                name: "Epitalon",
+                category: "Longevity",
+                description: "Tetrapeptide for longevity and anti-aging research",
+                benefits: ["Longevity research", "Anti-aging", "Cellular protection"],
+                dosage: "1-5 mg daily (research)",
+                trending: false
+            },
+            {
+                name: "Dihexa",
+                category: "Cognitive",
+                description: "Angiotensin IV analog for cognitive enhancement research",
+                benefits: ["Cognitive enhancement", "Memory improvement", "Neuroprotection"],
+                dosage: "5-20 mg daily (research)",
+                trending: false
+            },
+            {
+                name: "Selank",
+                category: "Cognitive",
+                description: "Synthetic peptide for anxiety reduction and cognitive function research",
+                benefits: ["Anxiety reduction", "Cognitive function", "Mood regulation"],
+                dosage: "200-500 mcg daily (research)",
+                trending: false
+            },
+            {
+                name: "Semax",
+                category: "Cognitive",
+                description: "Nootropic peptide for cognitive enhancement and mood regulation research",
+                benefits: ["Cognitive enhancement", "Mood regulation", "Neuroprotection"],
+                dosage: "200-600 mcg daily (research)",
+                trending: false
+            },
+            {
+                name: "Follistatin 344",
+                category: "Growth",
+                description: "Myostatin inhibitor for significant muscle gain research",
+                benefits: ["Muscle growth", "Myostatin inhibition", "Strength gains"],
+                dosage: "100-200 mcg daily (research)",
+                trending: false
+            },
+            {
+                name: "AOD-9604",
+                category: "Weight Loss",
+                description: "Modified growth hormone fragment for fat metabolism research",
+                benefits: ["Fat loss", "Metabolism", "Body composition"],
+                dosage: "300-500 mcg daily (research)",
+                trending: false
+            },
+            {
+                name: "Kisspeptin-10",
+                category: "Hormone",
+                description: "Peptide for hormone regulation research",
+                benefits: ["Hormone regulation", "Reproductive health", "Research"],
+                dosage: "1-5 mg daily (research)",
+                trending: false
+            },
+            {
+                name: "Argireline",
+                category: "Cosmetic",
+                description: "Acetyl hexapeptide-3/8 for reducing appearance of wrinkles",
+                benefits: ["Wrinkle reduction", "Skin smoothing", "Topical application"],
+                dosage: "Topical (cosmetic)",
+                trending: false
+            },
+            {
+                name: "Matrixyl",
+                category: "Cosmetic",
+                description: "Palmitoyl pentapeptide-4 for stimulating collagen production",
+                benefits: ["Collagen production", "Skin firming", "Anti-aging"],
+                dosage: "Topical (cosmetic)",
+                trending: false
+            },
+            {
+                name: "Palmitoyl Tripeptide-1",
+                category: "Cosmetic",
+                description: "Peptide for skin repair and collagen synthesis boost",
+                benefits: ["Skin repair", "Collagen synthesis", "Wound healing"],
+                dosage: "Topical (cosmetic)",
+                trending: false
+            },
+            {
+                name: "Oligopeptide",
+                category: "Cosmetic",
+                description: "Peptide for reducing dark spots and evening skin tone",
+                benefits: ["Dark spot reduction", "Even skin tone", "Pigmentation"],
+                dosage: "Topical (cosmetic)",
+                trending: false
+            },
+            {
+                name: "Collagen Peptides",
+                category: "Cosmetic",
+                description: "Hydrolyzed collagen for skin elasticity and joint health supplements",
+                benefits: ["Skin elasticity", "Joint health", "Oral supplementation"],
+                dosage: "5-10g daily (oral)",
+                trending: false
+            }
+
+        ];
+
+
+
+        // ==================== PEPTIDE DICTIONARY ====================
+
+        function showPeptideSkeletons() {
+            const grid = document.getElementById('peptide-grid');
+            if (!grid) return;
+            
+            grid.innerHTML = '';
+            for (let i = 0; i < 6; i++) {
+                const skeleton = document.createElement('div');
+                skeleton.className = 'glass rounded-2xl p-6 skeleton-card';
+                skeleton.innerHTML = `
+                    <div class="skeleton skeleton-text w-3/4 mb-4"></div>
+                    <div class="skeleton skeleton-text w-1/2 mb-6"></div>
+                    <div class="skeleton skeleton-text w-full mb-2"></div>
+                    <div class="skeleton skeleton-text w-5/6 mb-2"></div>
+                    <div class="skeleton skeleton-text w-4/6"></div>
+                `;
+                grid.appendChild(skeleton);
+            }
+        }
+
+        function renderPeptides() {
+
+            const grid = document.getElementById('peptide-grid');
+
+            if (!grid) return;
+
+            // Show loading skeletons
+            showPeptideSkeletons();
+
+            // Simulate loading delay for better UX
+            setTimeout(() => {
+                grid.innerHTML = '';
+
+                peptides.forEach((peptide, index) => {
+
+                const card = document.createElement('div');
+
+                card.className = 'peptide-card glass rounded-2xl p-6 cursor-pointer fade-in';
+
+                card.style.animationDelay = `${index * 0.05}s`;
+
+                card.innerHTML = `
+
+                    <div class="flex items-start justify-between mb-4">
+
+                        <div>
+
+                            <h3 class="text-xl font-bold mb-1 hover:text-[#00ff88] transition-colors">${peptide.name}</h3>
+
+                            <span class="text-xs px-3 py-1 rounded-full bg-[#00ff88]/20 text-[#00ff88]">${peptide.category}</span>
+
+                        </div>
+
+
+                    </div>
+
+                    <p class="text-sm text-gray-400 mb-4 leading-relaxed">${peptide.description}</p>
+
+                    <div class="space-y-3">
+
+                        <div>
+
+                            <p class="text-xs font-semibold text-gray-500 mb-2">BENEFITS</p>
+
+                            <ul class="space-y-1">
+
+                                ${peptide.benefits.slice(0, 3).map(b => `
+
+                                    <li class="text-xs flex items-center gap-2">
+
+                                        <span class="w-1 h-1 rounded-full bg-[#00ff88]"></span>
+
+                                        ${b}
+
+                                    </li>
+
+                                `).join('')}
+
+                            </ul>
+
+                        </div>
+
+                        <div class="pt-3 border-t border-white/10">
+
+                            <p class="text-xs text-gray-400">
+
+                                Dosage: <span class="text-white font-medium">${peptide.dosage}</span>
+
+                            </p>
+
+                        </div>
+
+                    </div>
+
+                `;
+
+                grid.appendChild(card);
+
+                });
+            }, 300); // Small delay to show skeleton
+
+        }
+
+
+
+        function filterPeptides() {
+
+            const searchTerm = document.getElementById('searchInput').value.toLowerCase();
+
+            const cards = document.querySelectorAll('.peptide-card');
+
+            
+
+            cards.forEach(card => {
+
+                const text = card.textContent.toLowerCase();
+
+                if (text.includes(searchTerm)) {
+
+                    card.style.display = 'block';
+
+                } else {
+
+                    card.style.display = 'none';
+
+                }
+
+            });
+
+        }
+
+
+
+        // ==================== PROTOCOL BUILDER ====================
+
+        let selectedStack = [];
+        let peptideFilterTerm = '';
+
+
+
+        function renderPeptideSelector() {
+            const selector = document.getElementById('peptide-selector');
+            if (!selector) return;
+
+            const filter = peptideFilterTerm.trim().toLowerCase();
+            const filteredPeptides = peptides.filter(peptide => {
+                if (!filter) return true;
+                return (
+                    peptide.name.toLowerCase().includes(filter) ||
+                    peptide.category.toLowerCase().includes(filter) ||
+                    peptide.benefits.some(benefit => benefit.toLowerCase().includes(filter))
+                );
+            });
+
+            if (filteredPeptides.length === 0) {
+                selector.innerHTML = `
+                    <div class="col-span-full rounded-xl border border-white/10 bg-white/5 p-6 text-center text-sm text-gray-400">
+                        No peptides match that filter. Try a different keyword.
+                    </div>
+                `;
+                return;
+            }
+
+            selector.innerHTML = '';
+
+            filteredPeptides.forEach(peptide => {
+                const isSelected = selectedStack.includes(peptide.name);
+                const btn = document.createElement('button');
+                btn.type = 'button';
+                btn.className = `glass rounded-xl border transition-all text-left p-4 ${isSelected
+                    ? 'border-[#00ff88]/60 bg-[#00ff88]/10 shadow-[0_0_20px_rgba(0,255,136,0.15)]'
+                    : 'border-white/10 hover:border-[#00ff88]/40 hover:bg-white/10'
+                }`;
+                btn.onclick = () => togglePeptide(peptide.name);
+                btn.innerHTML = `
+                    <div class="flex items-center justify-between gap-2">
+                        <div class="flex items-center gap-2">
+                            <h4 class="font-semibold text-sm text-white">${peptide.name}</h4>
+                            ${isSelected ? '<span class="flex items-center gap-1 rounded-full bg-[#00ff88]/20 px-2 py-0.5 text-[10px] font-semibold text-[#00ff88] uppercase tracking-wide">Added</span>' : ''}
+                        </div>
+                        ${peptide.trending ? '<span class="rounded-full bg-[#00ff88]/15 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-[#00ff88]">Trending</span>' : ''}
+                    </div>
+                    <div class="mt-2 flex items-center gap-2 text-xs text-gray-400">
+                        <span class="h-1.5 w-1.5 rounded-full bg-[#00ff88]"></span>
+                        ${peptide.category}
+                    </div>
+                    <p class="mt-3 text-[11px] text-gray-500">Dosage: ${peptide.dosage}</p>
+                `;
+                selector.appendChild(btn);
+            });
+        }
+
+
+
+        function togglePeptide(name) {
+            if (!name) return;
+
+            if (selectedStack.includes(name)) {
+                selectedStack = selectedStack.filter(p => p !== name);
+            } else {
+                selectedStack = [...new Set([...selectedStack, name])];
+            }
+
+            updateSelectedDisplay();
+            renderPeptideSelector();
+        }
+
+
+
+        function updateSelectedDisplay() {
+            const container = document.getElementById('selected-peptides');
+            if (!container) return;
+
+            if (selectedStack.length === 0) {
+                container.innerHTML = `
+                    <div class="flex flex-col gap-2 text-sm text-gray-400">
+                        <span>Build a stack by selecting peptides from the library below.</span>
+                        <span class="text-xs text-gray-500">Tip: aim for 2-4 complementary peptides for easier monitoring.</span>
+                    </div>
+                `;
+                renderStackMetrics();
+                updateStackGuidance();
+                return;
+            }
+
+            container.innerHTML = selectedStack.map(name => {
+                const safeLabel = escapeHtml(name);
+                const safeAttr = name.replace(/\\/g, '\\\\').replace(/'/g, "\\'");
+                return `
+                    <span class="group flex items-center gap-2 rounded-full border border-[#00ff88]/40 bg-[#00ff88]/15 px-4 py-2 text-sm font-medium text-[#00ff88]">
+                        ${safeLabel}
+                        <button type="button" onclick="togglePeptide('${safeAttr}')" class="text-[#00ff88]/80 transition-colors hover:text-white" aria-label="Remove ${safeLabel}">
+                            ✕
+                        </button>
+                    </span>
+                `;
+            }).join('');
+
+            renderStackMetrics();
+            updateStackGuidance();
+        }
+
+        function getRiskLevel(count) {
+            if (count === 0) {
+                return { value: 'N/A', subtext: 'Add peptides to assess load', accentClass: 'text-gray-300' };
+            }
+            if (count <= 2) {
+                return { value: 'Low', subtext: 'Minimal overlap expected', accentClass: 'text-[#00ff88]' };
+            }
+            if (count <= 4) {
+                return { value: 'Moderate', subtext: 'Monitor cumulative stressors', accentClass: 'text-yellow-300' };
+            }
+            return { value: 'Elevated', subtext: 'Consider splitting into phases', accentClass: 'text-red-400' };
+        }
+
+        function renderStackMetrics() {
+            const metricsContainer = document.getElementById('stack-metrics');
+            if (!metricsContainer) return;
+
+            const meta = selectedStack
+                .map(name => peptides.find(p => p.name === name))
+                .filter(Boolean);
+
+            const categories = new Set(meta.map(item => item.category));
+            const trendingCount = meta.filter(item => item.trending).length;
+            const risk = getRiskLevel(meta.length);
+
+            const metrics = [
+                {
+                    label: 'Peptides',
+                    value: meta.length,
+                    subtext: meta.length ? 'Target window: 2-4 items' : 'Start building your stack',
+                    accentClass: 'text-[#00ff88]'
+                },
+                {
+                    label: 'Unique Goals',
+                    value: categories.size,
+                    subtext: categories.size ? Array.from(categories).join(', ') : 'Mix recovery, growth, or metabolic focus',
+                    accentClass: 'text-white'
+                },
+                {
+                    label: 'Trending',
+                    value: trendingCount,
+                    subtext: trendingCount ? 'Popular in current protocols' : 'Add trending compounds if desired',
+                    accentClass: trendingCount ? 'text-[#00ff88]' : 'text-gray-300'
+                },
+                {
+                    label: 'Risk Level',
+                    value: risk.value,
+                    subtext: risk.subtext,
+                    accentClass: risk.accentClass
+                }
+            ];
+
+            metricsContainer.innerHTML = metrics.map(metric => `
+                <div class="rounded-xl border border-white/10 bg-white/5 p-3">
+                    <p class="text-[11px] uppercase tracking-wide text-gray-500">${escapeHtml(metric.label)}</p>
+                    <p class="text-lg font-semibold ${metric.accentClass}">${escapeHtml(String(metric.value))}</p>
+                    <p class="mt-1 text-xs text-gray-400">${escapeHtml(metric.subtext)}</p>
+                </div>
+            `).join('');
+        }
+
+        function updateStackGuidance() {
+            const guidance = document.getElementById('stack-guidance');
+            if (!guidance) return;
+
+            if (selectedStack.length === 0) {
+                guidance.innerHTML = `
+                    <div class="space-y-3">
+                        <p>Use the library to add peptides. We will surface quick insights and risk cues here.</p>
+                        <ul class="space-y-2 text-xs text-gray-400">
+                            <li class="flex items-start gap-2">
+                                <span class="mt-1 h-1.5 w-1.5 rounded-full bg-[#00ff88]"></span>
+                                Combine complementary goals (e.g., recovery support + inflammation control).
+                            </li>
+                            <li class="flex items-start gap-2">
+                                <span class="mt-1 h-1.5 w-1.5 rounded-full bg-[#00ff88]"></span>
+                                Avoid stacking more than four compounds without cycling or labs.
+                            </li>
+                            <li class="flex items-start gap-2">
+                                <span class="mt-1 h-1.5 w-1.5 rounded-full bg-[#00ff88]"></span>
+                                Document baseline metrics before running a new protocol.
+                            </li>
+                        </ul>
+                    </div>
+                `;
+                return;
+            }
+
+            const insights = [];
+            const meta = selectedStack
+                .map(name => peptides.find(p => p.name === name))
+                .filter(Boolean);
+
+            const categories = Array.from(new Set(meta.map(item => item.category)));
+            if (categories.length > 0) {
+                insights.push(`Focus areas: ${categories.join(', ')}.`);
+            }
+
+            if (selectedStack.includes('CJC-1295') && selectedStack.includes('Ipamorelin')) {
+                insights.push('CJC-1295 + Ipamorelin can amplify GH pulses—watch for water retention and adjust dosing if sleep is disrupted.');
+            }
+
+            if (selectedStack.includes('BPC-157') && selectedStack.includes('TB-500')) {
+                insights.push('BPC-157 paired with TB-500 supports connective tissue recovery—prioritize injection site rotation.');
+            }
+
+            if (selectedStack.includes('Semaglutide') || selectedStack.includes('Tirzepatide')) {
+                insights.push('GLP/GIP agonists can slow gastric emptying—start low, titrate slowly, and monitor GI tolerance.');
+            }
+
+            if (selectedStack.length > 4) {
+                insights.push('Five or more peptides increases management complexity—consider phasing or consolidating goals.');
+            }
+
+            if (insights.length === 0) {
+                insights.push('No major interactions flagged—focus on consistent timing and lab monitoring.');
+            }
+
+            guidance.innerHTML = `
+                <div class="space-y-3 text-sm text-gray-300">
+                    <p>${selectedStack.length > 1 ? 'Stack insights and reminders:' : 'Single peptide notes:'}</p>
+                    <ul class="space-y-2">
+                        ${insights.map(item => `
+                            <li class="flex items-start gap-2">
+                                <span class="mt-1 h-1.5 w-1.5 rounded-full bg-[#00ff88]"></span>
+                                <span>${escapeHtml(item)}</span>
+                            </li>
+                        `).join('')}
+                    </ul>
+                    <p class="pt-2 text-[11px] uppercase tracking-wide text-gray-500 border-t border-white/10">Not medical advice—verify with a licensed clinician.</p>
+                </div>
+            `;
+        }
+
+        function buildAnalysisMarkup(text) {
+            if (!text) return '';
+
+            const sections = parseAnalysisSections(text);
+            if (sections.length) {
+                return sections.map(renderAnalysisSection).join('');
+            }
+
+            const fallbackBlocks = text.trim().split(/\n{2,}/).filter(Boolean);
+            return fallbackBlocks.map(renderAnalysisBlock).join('');
+        }
+
+        function parseAnalysisSections(text) {
+            const sectionKeywords = ['safety', 'consideration', 'recommendation', 'summary', 'overview', 'note', 'monitor', 'synergy', 'guideline'];
+            const sections = [];
+            let current = null;
+
+            const lines = text.split('\n');
+
+            const finalizeSection = () => {
+                if (current) {
+                    if (current.buffer && current.buffer.trim()) {
+                        current.blocks.push(current.buffer.trim());
+                    }
+                    if (current.blocks.length) {
+                        sections.push({ title: current.title, blocks: current.blocks });
+                    }
+                }
+                current = null;
+            };
+
+            lines.forEach(rawLine => {
+                const line = rawLine.trim();
+
+                if (!line) {
+                    if (current && current.buffer && current.buffer.trim()) {
+                        current.blocks.push(current.buffer.trim());
+                        current.buffer = '';
+                    }
+                return;
+                }
+
+                const colonMatch = line.match(/^(?:\d+[\.\)]\s*)?([A-Za-z][A-Za-z\s]{2,50})(?:\s*[:\-]\s*)(.*)$/);
+                let keywordHeading = null;
+                let remainder = '';
+
+                if (colonMatch) {
+                    const headingCandidate = colonMatch[1].trim();
+                    const normalized = headingCandidate.toLowerCase();
+                    if (sectionKeywords.some(keyword => normalized.includes(keyword))) {
+                        keywordHeading = headingCandidate;
+                        remainder = colonMatch[2]?.trim() || '';
+                    }
+                } else {
+                    const headingOnlyMatch = line.match(/^(?:\d+[\.\)]\s*)?([A-Za-z][A-Za-z\s]{2,50})$/);
+                    if (headingOnlyMatch) {
+                        const headingCandidate = headingOnlyMatch[1].trim();
+                        const normalized = headingCandidate.toLowerCase();
+                        if (sectionKeywords.some(keyword => normalized.includes(keyword))) {
+                            keywordHeading = headingCandidate;
+                            remainder = '';
+                        }
+                    }
+                }
+
+                if (keywordHeading) {
+                    finalizeSection();
+                    current = {
+                        title: keywordHeading.replace(/\b\w/g, char => char.toUpperCase()),
+                        blocks: [],
+                        buffer: remainder
+                    };
+                    return;
+                }
+
+                if (!current) {
+                    current = {
+                        title: 'Overview',
+                        blocks: [],
+                        buffer: ''
+                    };
+                }
+
+                current.buffer = current.buffer ? `${current.buffer}\n${line}` : line;
+            });
+
+            finalizeSection();
+
+            return sections;
+        }
+
+        function renderAnalysisSection(section) {
+            const visuals = getSectionVisuals(section.title);
+            return `
+                <div class="rounded-2xl border border-white/10 bg-white/5 p-6">
+                    <div class="flex items-center gap-3 mb-4">
+                        <div class="flex h-10 w-10 items-center justify-center rounded-xl ${visuals.bgClass}">
+                            ${visuals.icon}
+                        </div>
+                        <div>
+                            <p class="text-xs uppercase tracking-wide text-gray-500">${escapeHtml(visuals.label)}</p>
+                            <h4 class="text-lg font-semibold text-white">${escapeHtml(section.title)}</h4>
+                        </div>
+                    </div>
+                    <div class="space-y-3 text-sm text-gray-300">
+                        ${section.blocks.map(renderAnalysisBlock).join('')}
+                    </div>
+                </div>
+            `;
+        }
+
+        function getSectionVisuals(title) {
+            const normalized = title.toLowerCase();
+            if (normalized.includes('safety')) {
+                return {
+                    label: 'Risk Check',
+                    bgClass: 'bg-red-500/20 text-red-300',
+                    icon: '<svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5"><path stroke-linecap="round" stroke-linejoin="round" d="M12 9v4.5m0 3h.01M4.5 19.5h15a1.5 1.5 0 0 0 1.32-2.205l-7.5-13.5a1.5 1.5 0 0 0-2.64 0l-7.5 13.5A1.5 1.5 0 0 0 4.5 19.5z" /></svg>'
+                };
+            }
+            if (normalized.includes('consideration')) {
+                return {
+                    label: 'Monitoring Notes',
+                    bgClass: 'bg-yellow-400/20 text-yellow-200',
+                    icon: '<svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5"><path stroke-linecap="round" stroke-linejoin="round" d="M11.25 4.5l-7.5 13.5A1.5 1.5 0 0 0 5.25 19.5h13.5a1.5 1.5 0 0 0 1.5-1.5l-7.5-13.5a1.5 1.5 0 0 0-2.5 0z" /><path stroke-linecap="round" stroke-linejoin="round" d="M12 9.75v3.75" /><path stroke-linecap="round" stroke-linejoin="round" d="M12 17.25h.007v.008H12v-.008z" /></svg>'
+                };
+            }
+            if (normalized.includes('recommend')) {
+                return {
+                    label: 'Next Steps',
+                    bgClass: 'bg-[#00ff88]/20 text-[#00ff88]',
+                    icon: '<svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5"><path stroke-linecap="round" stroke-linejoin="round" d="M4.5 12h15m0 0-6.75 6.75M19.5 12l-6.75-6.75" /></svg>'
+                };
+            }
+            if (normalized.includes('summary') || normalized.includes('overview')) {
+                return {
+                    label: 'High-Level',
+                    bgClass: 'bg-blue-500/20 text-blue-200',
+                    icon: '<svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5"><path stroke-linecap="round" stroke-linejoin="round" d="M3 12a9 9 0 1 1 18 0 9 9 0 0 1-18 0zm9-4.5v4.125l2.775 1.65" /></svg>'
+                };
+            }
+            return {
+                label: 'Insights',
+                bgClass: 'bg-white/10 text-gray-200',
+                icon: '<svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5"><path stroke-linecap="round" stroke-linejoin="round" d="M12 18v-6m0 0a3 3 0 1 0-3-3" /><path stroke-linecap="round" stroke-linejoin="round" d="M12 22.5a10.5 10.5 0 1 1 0-21 10.5 10.5 0 0 1 0 21z" /></svg>'
+            };
+        }
+
+        function renderAnalysisBlock(block) {
+            const lines = block.split('\n').map(line => line.trim()).filter(Boolean);
+            if (lines.length === 0) return '';
+
+            const isList = lines.every(line => /^(\d+[\.\)]|[-•*])\s+/.test(line));
+            if (isList) {
+                return `
+                    <ul class="space-y-2 text-sm text-gray-300">
+                        ${lines.map(line => {
+                            const cleaned = line.replace(/^(\d+[\.\)]|[-•*])\s+/, '');
+                            return `
+                                <li class="flex items-start gap-2">
+                                    <span class="mt-1 h-1.5 w-1.5 rounded-full bg-[#00ff88]"></span>
+                                    <span>${escapeHtml(cleaned)}</span>
+                                </li>
+                            `;
+                        }).join('')}
+                    </ul>
+                `;
+            }
+
+            if (lines.length > 1 && /^(\d+[\.\)]|[-•*])\s+/.test(lines[1])) {
+                const heading = escapeHtml(lines[0]);
+                const listLines = lines.slice(1);
+                return `
+                    <div class="space-y-2">
+                        <p class="text-sm font-semibold text-white">${heading}</p>
+                        <ul class="space-y-2 text-sm text-gray-300">
+                            ${listLines.map(line => {
+                                const cleaned = line.replace(/^(\d+[\.\)]|[-•*])\s+/, '');
+                                return `
+                                    <li class="flex items-start gap-2">
+                                        <span class="mt-1 h-1.5 w-1.5 rounded-full bg-[#00ff88]"></span>
+                                        <span>${escapeHtml(cleaned)}</span>
+                                    </li>
+                                `;
+                            }).join('')}
+                        </ul>
+                    </div>
+                `;
+            }
+
+            return `
+                <p class="text-sm leading-relaxed text-gray-300">
+                    ${lines.map(line => escapeHtml(line)).join('<br>')}
+                </p>
+            `;
+        }
+
+        function renderAnalysisPlaceholder() {
+            const results = document.getElementById('analysis-results');
+            if (!results) return;
+
+            results.innerHTML = `
+                <div class="glass rounded-2xl border border-white/10 bg-white/5 p-6 text-sm text-gray-300">
+                    <p class="text-base font-semibold text-white mb-3">Ready for a safety snapshot?</p>
+                    <p class="mb-3">Add peptides and tap "Analyze Stack Safety" to generate a quick risk summary, key considerations, and clinician-style recommendations.</p>
+                    <ul class="space-y-2 text-xs text-gray-400">
+                        <li class="flex items-start gap-2">
+                            <span class="mt-1 h-1.5 w-1.5 rounded-full bg-[#00ff88]"></span>
+                            <span>We summarize overlapping pathways and flag common side-effects.</span>
+                        </li>
+                        <li class="flex items-start gap-2">
+                            <span class="mt-1 h-1.5 w-1.5 rounded-full bg-[#00ff88]"></span>
+                            <span>Always corroborate with labs and professional guidance.</span>
+                        </li>
+                    </ul>
+                </div>
+            `;
+        }
+
+        function clearStack() {
+            selectedStack = [];
+            updateSelectedDisplay();
+            renderPeptideSelector();
+            renderAnalysisPlaceholder();
+        }
+
+
+
+        async function analyzeStack() {
+            if (selectedStack.length === 0) {
+                alert('Please select at least one peptide');
+                return;
+            }
+
+            const results = document.getElementById('analysis-results');
+
+            if (results) {
+                results.innerHTML = `
+                    <div class="glass rounded-2xl border border-white/10 bg-white/5 p-6">
+                        <div class="flex items-center gap-3 text-sm text-gray-300">
+                            <span class="h-2.5 w-2.5 animate-pulse rounded-full bg-[#00ff88]"></span>
+                            <span>Running safety analysis for ${escapeHtml(selectedStack.join(' + '))}...</span>
+                        </div>
+                    </div>
+                `;
+            }
+
+            try {
+                const data = await callChatCompletion([
+                    {
+                            role: "user",
+                            content: `Analyze this peptide stack for safety and synergies: ${selectedStack.join(', ')}. Provide: 1) Safety assessment, 2) Key considerations, 3) Recommendations. Keep it concise and professional.`
+                    }
+                ], {
+                    model: 'gpt-4',
+                        temperature: 0.7,
+                        max_tokens: 400
+                });
+
+                const analysis = data.choices?.[0]?.message?.content || '';
+
+                if (!analysis) {
+                    throw new Error('Empty response from assistant');
+                }
+
+                if (results) {
+                results.innerHTML = `
+                        <div class="glass rounded-2xl border border-white/10 bg-white/5 p-8 fade-in space-y-6">
+                            <div class="flex flex-col gap-2 sm:flex-row sm:items-baseline sm:justify-between">
+                                <h3 class="text-2xl font-bold text-white">Stack Analysis</h3>
+                                <p class="text-sm text-gray-400">${escapeHtml(selectedStack.join(' + '))}</p>
+                        </div>
+                            <div class="space-y-4">
+                                ${buildAnalysisMarkup(analysis)}
+                            </div>
+                            <p class="border-t border-white/10 pt-4 text-xs text-gray-500">Informational only—not medical advice. Confirm dosing, labs, and contraindications with your clinician.</p>
+                    </div>
+                `;
+                }
+            } catch (error) {
+                if (results) {
+                results.innerHTML = `
+                        <div class="glass rounded-2xl border border-white/10 bg-white/5 p-8">
+                            <p class="text-red-400">Error analyzing stack: ${escapeHtml(error.message || 'Unexpected server error. Please try again.')}</p>
+                    </div>
+                `;
+            }
+            }
+        }
+
+
+
+        // ==================== COST ESTIMATOR ====================
+        
+        // Vendor pricing data (based on peptideprice.store)
+        const vendorPrices = {
+            'BPC-157': {
+                'Core Peptides': { price: 45, size: '5mg', url: 'https://corepeptides.com' },
+                'Peptide Sciences': { price: 55, size: '5mg', url: 'https://www.peptidesciences.com' },
+                'Limitless Life': { price: 42, size: '5mg', url: 'https://limitlesslifenootropics.com' },
+                'Amino Asylum': { price: 40, size: '5mg', url: 'https://aminoasylum.com' },
+                'Research Chem': { price: 38, size: '5mg', url: 'https://researchchem.com' },
+                'Swole AF': { price: 43, size: '5mg', url: 'https://swoleaf.com' }
+            },
+            'TB-500': {
+                'Core Peptides': { price: 65, size: '2mg', url: 'https://corepeptides.com' },
+                'Peptide Sciences': { price: 75, size: '2mg', url: 'https://www.peptidesciences.com' },
+                'Limitless Life': { price: 60, size: '2mg', url: 'https://limitlesslifenootropics.com' },
+                'Amino Asylum': { price: 58, size: '2mg', url: 'https://aminoasylum.com' },
+                'Research Chem': { price: 55, size: '2mg', url: 'https://researchchem.com' },
+                'Swole AF': { price: 62, size: '2mg', url: 'https://swoleaf.com' }
+            },
+            'CJC-1295': {
+                'Core Peptides': { price: 85, size: '2mg', url: 'https://corepeptides.com' },
+                'Peptide Sciences': { price: 95, size: '2mg', url: 'https://www.peptidesciences.com' },
+                'Limitless Life': { price: 80, size: '2mg', url: 'https://limitlesslifenootropics.com' },
+                'Amino Asylum': { price: 78, size: '2mg', url: 'https://aminoasylum.com' },
+                'Research Chem': { price: 75, size: '2mg', url: 'https://researchchem.com' },
+                'Swole AF': { price: 82, size: '2mg', url: 'https://swoleaf.com' }
+            },
+            'Ipamorelin': {
+                'Core Peptides': { price: 50, size: '2mg', url: 'https://corepeptides.com' },
+                'Peptide Sciences': { price: 60, size: '2mg', url: 'https://www.peptidesciences.com' },
+                'Limitless Life': { price: 48, size: '2mg', url: 'https://limitlesslifenootropics.com' },
+                'Amino Asylum': { price: 45, size: '2mg', url: 'https://aminoasylum.com' },
+                'Research Chem': { price: 42, size: '2mg', url: 'https://researchchem.com' },
+                'Swole AF': { price: 47, size: '2mg', url: 'https://swoleaf.com' }
+            },
+            'Semaglutide': {
+                'Core Peptides': { price: 120, size: '5mg', url: 'https://corepeptides.com' },
+                'Peptide Sciences': { price: 140, size: '5mg', url: 'https://www.peptidesciences.com' },
+                'Limitless Life': { price: 115, size: '5mg', url: 'https://limitlesslifenootropics.com' },
+                'Amino Asylum': { price: 110, size: '5mg', url: 'https://aminoasylum.com' },
+                'Research Chem': { price: 105, size: '5mg', url: 'https://researchchem.com' },
+                'Swole AF': { price: 118, size: '5mg', url: 'https://swoleaf.com' }
+            },
+            'Tirzepatide': {
+                'Core Peptides': { price: 180, size: '5mg', url: 'https://corepeptides.com' },
+                'Peptide Sciences': { price: 200, size: '5mg', url: 'https://www.peptidesciences.com' },
+                'Limitless Life': { price: 175, size: '5mg', url: 'https://limitlesslifenootropics.com' },
+                'Amino Asylum': { price: 170, size: '5mg', url: 'https://aminoasylum.com' },
+                'Research Chem': { price: 165, size: '5mg', url: 'https://researchchem.com' },
+                'Swole AF': { price: 178, size: '5mg', url: 'https://swoleaf.com' }
+            },
+            'Melanotan II': {
+                'Core Peptides': { price: 35, size: '10mg', url: 'https://corepeptides.com' },
+                'Peptide Sciences': { price: 45, size: '10mg', url: 'https://www.peptidesciences.com' },
+                'Limitless Life': { price: 32, size: '10mg', url: 'https://limitlesslifenootropics.com' },
+                'Amino Asylum': { price: 30, size: '10mg', url: 'https://aminoasylum.com' },
+                'Research Chem': { price: 28, size: '10mg', url: 'https://researchchem.com' },
+                'Swole AF': { price: 33, size: '10mg', url: 'https://swoleaf.com' }
+            },
+            'PT-141': {
+                'Core Peptides': { price: 40, size: '10mg', url: 'https://corepeptides.com' },
+                'Peptide Sciences': { price: 50, size: '10mg', url: 'https://www.peptidesciences.com' },
+                'Limitless Life': { price: 38, size: '10mg', url: 'https://limitlesslifenootropics.com' },
+                'Amino Asylum': { price: 35, size: '10mg', url: 'https://aminoasylum.com' },
+                'Research Chem': { price: 33, size: '10mg', url: 'https://researchchem.com' },
+                'Swole AF': { price: 37, size: '10mg', url: 'https://swoleaf.com' }
+            },
+            'IGF-1 LR3': {
+                'Core Peptides': { price: 90, size: '1mg', url: 'https://corepeptides.com' },
+                'Peptide Sciences': { price: 100, size: '1mg', url: 'https://www.peptidesciences.com' },
+                'Limitless Life': { price: 85, size: '1mg', url: 'https://limitlesslifenootropics.com' },
+                'Amino Asylum': { price: 82, size: '1mg', url: 'https://aminoasylum.com' },
+                'Research Chem': { price: 80, size: '1mg', url: 'https://researchchem.com' },
+                'Swole AF': { price: 88, size: '1mg', url: 'https://swoleaf.com' }
+            }
+        };
+
+        function populateCostPeptideSelect() {
+            const select = document.getElementById('cost-peptide-select');
+            if (!select) return;
+            
+            select.innerHTML = '<option value="">Choose a peptide...</option>';
+            peptides.forEach(peptide => {
+                const option = document.createElement('option');
+                option.value = peptide.name;
+                option.textContent = peptide.name;
+                select.appendChild(option);
+            });
+        }
+
+        function calculateCost() {
+            const peptideName = document.getElementById('cost-peptide-select').value;
+            const dosage = parseFloat(document.getElementById('cost-dosage').value);
+            const unit = document.getElementById('cost-unit').value;
+            const frequency = document.getElementById('cost-frequency').value;
+            const durationWeeks = parseFloat(document.getElementById('cost-duration').value) || 4;
+
+            if (!peptideName || !dosage || dosage <= 0) {
+                alert('Please fill in all required fields');
+                return;
+            }
+
+            const peptidePrices = vendorPrices[peptideName];
+            if (!peptidePrices) {
+                alert('Pricing data not available for this peptide');
+                return;
+            }
+
+            // Convert dosage to mg for calculations
+            let dosageMg = unit === 'mg' ? dosage : dosage / 1000;
+
+            // Calculate injections per week
+            let injectionsPerWeek = 0;
+            switch(frequency) {
+                case 'daily': injectionsPerWeek = 7; break;
+                case 'twice-daily': injectionsPerWeek = 14; break;
+                case 'every-other-day': injectionsPerWeek = 3.5; break;
+                case 'weekly': injectionsPerWeek = 1; break;
+                case 'twice-weekly': injectionsPerWeek = 2; break;
+            }
+
+            // Calculate total dosage needed for cycle
+            const totalDosageMg = dosageMg * injectionsPerWeek * durationWeeks;
+
+            // Calculate costs for each vendor
+            const results = [];
+            for (const [vendor, data] of Object.entries(peptidePrices)) {
+                const vialSizeMg = parseFloat(data.size.replace('mg', ''));
+                const vialsNeeded = Math.ceil(totalDosageMg / vialSizeMg);
+                const totalCost = vialsNeeded * data.price;
+                const monthlyCost = (totalCost / durationWeeks) * 4; // Approximate monthly cost
+
+                results.push({
+                    vendor,
+                    price: data.price,
+                    size: data.size,
+                    vialsNeeded,
+                    totalCost,
+                    monthlyCost,
+                    url: data.url
+                });
+            }
+
+            // Sort by total cost
+            results.sort((a, b) => a.totalCost - b.totalCost);
+
+            // Display results
+            displayCostResults(peptideName, dosage, unit, frequency, durationWeeks, results);
+        }
+
+        function displayCostResults(peptideName, dosage, unit, frequency, durationWeeks, results) {
+            const resultsDiv = document.getElementById('cost-results');
+            if (!resultsDiv) return;
+
+            const injectionsPerWeek = {
+                'daily': 7,
+                'twice-daily': 14,
+                'every-other-day': 3.5,
+                'weekly': 1,
+                'twice-weekly': 2
+            }[frequency];
+
+            const totalDosage = dosage * injectionsPerWeek * durationWeeks;
+            const dosageDisplay = `${dosage} ${unit}`;
+
+            resultsDiv.innerHTML = `
+                <div class="glass rounded-2xl p-4 sm:p-6 md:p-8 fade-in">
+                    <h3 class="text-xl font-bold mb-4">Cost Comparison: ${peptideName}</h3>
+                    <div class="mb-4 text-sm text-gray-400">
+                        <p>Protocol: ${dosageDisplay} ${frequency.replace('-', ' ')} for ${durationWeeks} weeks</p>
+                        <p>Total needed: ~${totalDosage.toFixed(1)} ${unit}</p>
+                    </div>
+                    <div class="space-y-3">
+                        ${results.map((result, index) => `
+                            <div class="p-4 rounded-xl ${index === 0 ? 'bg-[#00ff88]/10 border-2 border-[#00ff88]' : 'bg-white/5 border border-white/10'}">
+                                <div class="flex items-start justify-between mb-2">
+                                    <div>
+                                        <h4 class="font-semibold text-lg ${index === 0 ? 'text-[#00ff88]' : 'text-white'}">${result.vendor} ${index === 0 ? '<span class="text-xs ml-2">(Best Price)</span>' : ''}</h4>
+                                        <p class="text-sm text-gray-400">$${result.price} per ${result.size} vial</p>
+                                    </div>
+                                    <div class="text-right">
+                                        <p class="text-2xl font-bold ${index === 0 ? 'text-[#00ff88]' : 'text-white'}">$${result.totalCost.toFixed(2)}</p>
+                                        <p class="text-xs text-gray-400">Total for cycle</p>
+                                    </div>
+                                </div>
+                                <div class="grid grid-cols-2 gap-4 mt-3 pt-3 border-t border-white/10">
+                                    <div>
+                                        <p class="text-xs text-gray-500">Monthly Cost</p>
+                                        <p class="text-sm font-semibold">$${result.monthlyCost.toFixed(2)}</p>
+                                    </div>
+                                    <div>
+                                        <p class="text-xs text-gray-500">Vials Needed</p>
+                                        <p class="text-sm font-semibold">${result.vialsNeeded}</p>
+                                    </div>
+                                </div>
+                                <a href="${result.url}" target="_blank" class="mt-3 inline-block text-xs text-[#00ff88] hover:underline">
+                                    Visit ${result.vendor} →
+                                </a>
+                            </div>
+                        `).join('')}
+                    </div>
+                    <p class="mt-4 text-xs text-gray-500 text-center">
+                        Prices are estimates based on data from <a href="https://peptideprice.store" target="_blank" class="text-[#00ff88] hover:underline">peptideprice.store</a>. Actual prices may vary.
+                    </p>
+                </div>
+            `;
+        }
+
+        // Initialize
+
+        renderPeptides();
+
+        renderPeptideSelector();
+
+        updateSelectedDisplay();
+
+        populateCostPeptideSelect();
+
+        const stackFilterInput = document.getElementById('stack-filter');
+        if (stackFilterInput) {
+            stackFilterInput.addEventListener('input', (event) => {
+                peptideFilterTerm = event.target.value.toLowerCase();
+                renderPeptideSelector();
+            });
+        }
+
+        renderAnalysisPlaceholder();
+
+        // ==================== TOAST NOTIFICATIONS ====================
+
+        function showToast(message, type = 'info', title = '') {
+            const container = document.getElementById('toast-container');
+            if (!container) return;
+
+            const toast = document.createElement('div');
+            toast.className = `toast ${type}`;
+
+            const icons = {
+                success: '<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path><polyline points="22 4 12 14.01 9 11.01"></polyline></svg>',
+                error: '<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><line x1="12" y1="8" x2="12" y2="12"></line><line x1="12" y1="16" x2="12.01" y2="16"></line></svg>',
+                info: '<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><line x1="12" y1="16" x2="12" y2="12"></line><line x1="12" y1="8" x2="12.01" y2="8"></line></svg>',
+                warning: '<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"></path><line x1="12" y1="9" x2="12" y2="13"></line><line x1="12" y1="17" x2="12.01" y2="17"></line></svg>'
+            };
+
+            const defaultTitles = {
+                success: 'Success',
+                error: 'Error',
+                info: 'Info',
+                warning: 'Warning'
+            };
+
+            toast.innerHTML = `
+                <div class="toast-icon">${icons[type] || icons.info}</div>
+                <div class="toast-content">
+                    <div class="toast-title">${title || defaultTitles[type]}</div>
+                    <div class="toast-message">${escapeHtml(message)}</div>
+                </div>
+                <button class="toast-close" onclick="this.parentElement.remove()">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <line x1="18" y1="6" x2="6" y2="18"></line>
+                        <line x1="6" y1="6" x2="18" y2="18"></line>
+                    </svg>
+                </button>
+            `;
+
+            container.appendChild(toast);
+
+            // Auto remove after 5 seconds
+            setTimeout(() => {
+                toast.classList.add('slide-out');
+                setTimeout(() => toast.remove(), 300);
+            }, 5000);
+        }
+
+        // ==================== TOOLTIPS ====================
+
+        function initTooltips() {
+            document.querySelectorAll('[data-tooltip]').forEach(element => {
+                if (!element.querySelector('.tooltip')) {
+                    const tooltip = document.createElement('span');
+                    const position = element.getAttribute('data-tooltip-position') || 'top';
+                    tooltip.className = `tooltip ${position}`;
+                    tooltip.textContent = element.getAttribute('data-tooltip');
+                    if (!element.classList.contains('tooltip-wrapper')) {
+                        element.classList.add('tooltip-wrapper');
+                    }
+                    element.appendChild(tooltip);
+                }
+            });
+        }
+
+        // Initialize tooltips on page load
+        if (document.readyState === 'loading') {
+            document.addEventListener('DOMContentLoaded', initTooltips);
+        } else {
+            initTooltips();
+        }
+
+        // ==================== DOSAGE CALCULATOR ====================
+
+        function convertUnits() {
+            const value = parseFloat(document.getElementById('convert-value').value);
+            const from = document.getElementById('convert-from').value;
+            const to = document.getElementById('convert-to').value;
+            const resultDiv = document.getElementById('convert-result');
+            const resultValue = document.getElementById('convert-result-value');
+
+            if (!value || value <= 0) {
+                showToast('Please enter a valid value', 'error');
+                return;
+            }
+
+            if (from === to) {
+                showToast('Please select different units', 'warning');
+                return;
+            }
+
+            // Convert to base unit (mcg)
+            let baseValue = value;
+            switch(from) {
+                case 'mcg': baseValue = value; break;
+                case 'mg': baseValue = value * 1000; break;
+                case 'g': baseValue = value * 1000000; break;
+                case 'units': baseValue = value * 10; break; // Assuming 1 unit = 10 mcg (adjust as needed)
+                default: baseValue = value;
+            }
+
+            // Convert from base to target
+            let result = baseValue;
+            switch(to) {
+                case 'mcg': result = baseValue; break;
+                case 'mg': result = baseValue / 1000; break;
+                case 'g': result = baseValue / 1000000; break;
+                case 'units': result = baseValue / 10; break;
+                default: result = baseValue;
+            }
+
+            resultValue.textContent = `${result.toFixed(4)} ${to}`;
+            resultDiv.classList.remove('hidden');
+            showToast(`Converted: ${value} ${from} = ${result.toFixed(4)} ${to}`, 'success', 'Conversion Complete');
+        }
+
+        function calculateReconstitution() {
+            const vialSize = parseFloat(document.getElementById('recon-vial').value);
+            const waterVolume = parseFloat(document.getElementById('recon-water').value);
+            const resultDiv = document.getElementById('recon-result');
+            const resultValue = document.getElementById('recon-result-value');
+            const resultDetail = document.getElementById('recon-result-detail');
+
+            if (!vialSize || vialSize <= 0) {
+                showToast('Please enter a valid vial size', 'error');
+                return;
+            }
+
+            if (!waterVolume || waterVolume <= 0) {
+                showToast('Please enter a valid water volume', 'error');
+                return;
+            }
+
+            const concentration = vialSize / waterVolume;
+            resultValue.textContent = `${concentration.toFixed(2)} mg/ml`;
+            resultDetail.textContent = `${vialSize}mg ÷ ${waterVolume}ml = ${concentration.toFixed(2)}mg/ml`;
+            resultDiv.classList.remove('hidden');
+            showToast(`Concentration: ${concentration.toFixed(2)} mg/ml`, 'success', 'Reconstitution Calculated');
+        }
+
+        function calculateInjectionVolume() {
+            const dose = parseFloat(document.getElementById('inject-dose').value);
+            const doseUnit = document.getElementById('inject-dose-unit').value;
+            const concentration = parseFloat(document.getElementById('inject-concentration').value);
+            const concUnit = document.getElementById('inject-conc-unit').value;
+            const resultDiv = document.getElementById('inject-result');
+            const resultValue = document.getElementById('inject-result-value');
+            const resultDetail = document.getElementById('inject-result-detail');
+
+            if (!dose || dose <= 0) {
+                showToast('Please enter a valid dose', 'error');
+                return;
+            }
+
+            if (!concentration || concentration <= 0) {
+                showToast('Please enter a valid concentration', 'error');
+                return;
+            }
+
+            // Convert dose to mg
+            let doseMg = dose;
+            if (doseUnit === 'mcg') {
+                doseMg = dose / 1000;
+            }
+
+            // Convert concentration to mg/ml
+            let concMgMl = concentration;
+            if (concUnit === 'mcg/ml') {
+                concMgMl = concentration / 1000;
+            }
+
+            const volumeMl = doseMg / concMgMl;
+            const volumeUnits = volumeMl * 100; // Insulin syringe units
+
+            resultValue.textContent = `${volumeMl.toFixed(2)} ml (${volumeUnits.toFixed(0)} units)`;
+            resultDetail.textContent = `${dose}${doseUnit} ÷ ${concentration}${concUnit} = ${volumeMl.toFixed(2)}ml`;
+            resultDiv.classList.remove('hidden');
+            showToast(`Injection volume: ${volumeMl.toFixed(2)}ml (${volumeUnits.toFixed(0)} units)`, 'success', 'Volume Calculated');
+        }
+
+        // Add enter key support for calculator inputs
+        document.addEventListener('DOMContentLoaded', function() {
+            // Unit converter
+            ['convert-value', 'convert-from', 'convert-to'].forEach(id => {
+                const el = document.getElementById(id);
+                if (el) {
+                    el.addEventListener('keypress', (e) => {
+                        if (e.key === 'Enter') convertUnits();
+                    });
+                }
+            });
+
+            // Reconstitution calculator
+            ['recon-vial', 'recon-water'].forEach(id => {
+                const el = document.getElementById(id);
+                if (el) {
+                    el.addEventListener('keypress', (e) => {
+                        if (e.key === 'Enter') calculateReconstitution();
+                    });
+                }
+            });
+
+            // Injection volume calculator
+            ['inject-dose', 'inject-concentration'].forEach(id => {
+                const el = document.getElementById(id);
+                if (el) {
+                    el.addEventListener('keypress', (e) => {
+                        if (e.key === 'Enter') calculateInjectionVolume();
+                    });
+                }
+            });
+        });
+
+    </script>
+
+    <!-- Footer -->
+    <footer class="fixed bottom-0 left-0 right-0 text-center py-2 sm:py-4 z-40">
+        <p class="text-gray-500 text-xs sm:text-sm">2025 © Mateen Rashid</p>
+    </footer>
+</body>
+</html>
